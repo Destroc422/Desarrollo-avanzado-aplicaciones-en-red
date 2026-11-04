@@ -1,32 +1,32 @@
-# Automatización de pruebas del proyecto El Grillo
+# Automatización de pruebas en el proyecto El Grillo
 
 Taller práctico de la Unidad 3
 
 Proyecto integrador Estanco y Coctelería El Grillo
 
-Fecha de ejecución 4 de noviembre de 2026
+Informe del taller práctico · 4 de noviembre de 2026
 
-Se implementaron seis casos de pedidos con pytest, con cuatro funciones unitarias y dos pruebas de API mediante requests. La parametrización produce doce ejecuciones nuevas. El comando único ejecuta 32 pruebas del proyecto y siete del ejemplo corregido de CitaSalud. Los tres ciclos de verificación finalizaron con 39 pruebas aprobadas cada uno.
+Este trabajo aplica la automatización al flujo de pedidos de El Grillo para comprobar sus validaciones, el acceso y el cálculo del total. Se implementaron seis casos que generan doce ejecuciones nuevas. La suite reúne 32 pruebas del proyecto y siete del ejemplo de CitaSalud; las 39 aprobaron en tres ciclos consecutivos.
 
-Este informe desarrolla las siete actividades del taller, justifica la selección de pruebas y herramientas y presenta los cálculos de automatización y retorno de inversión. Los archivos de prueba, las salidas completas de consola y el ejemplo ejecutable acompañan la entrega en el repositorio.
+El informe justifica la selección de casos y herramientas, estima el retorno de la inversión y presenta los resultados. El código y las salidas de consola del repositorio permiten comprobar el desarrollo de las siete actividades.
 
 ## Actividad 1 Ficha tecnológica de automatización
 
 | Campo | Datos del proyecto |
 | --- | --- |
 | Tipo de aplicación | Aplicación web con interfaz React y API REST FastAPI bajo /api/v1. |
-| Lenguajes y frameworks de prueba | Python 3.14.7 local; unittest existente y pytest 8.4.2 añadido. JavaScript y Jest para componentes React. |
-| Versiones observadas | FastAPI 0.142.0, SQLAlchemy 2.1.1, Pydantic 2.13.5, requests 2.34.2 y Uvicorn 0.54.0. Son versiones instaladas; requirements conserva rangos. |
+| Lenguajes y frameworks de prueba | Python 3.14.7, con unittest y pytest 8.4.2; JavaScript y Jest para componentes React. |
+| Versiones observadas | FastAPI 0.142.0, SQLAlchemy 2.1.1, Pydantic 2.13.5, requests 2.34.2 y Uvicorn 0.54.0. Son versiones instaladas; las dependencias conservan rangos. |
 | Interfaces automatizables | Validadores Pydantic, servicios y repositorios Python; endpoints HTTP de catálogo, sesión y pedidos; componentes y navegación web. |
-| Dependencias externas | TheCocktailDB para recetas y Wompi para pagos. En pruebas aisladas conviene sustituir sus respuestas y configuración; el flujo verificado usa pago contra entrega y no contacta proveedores. |
-| Entorno de prueba | Windows local, entorno backend/venv, SQLite temporal y servidor Uvicorn en loopback con puerto efímero. CI configurado en GitHub Actions; su ejecución remota no se incluye en estas mediciones. |
+| Dependencias externas | TheCocktailDB y Wompi requieren dobles al probar sus integraciones de forma aislada. El flujo verificado usa pago contra entrega y no contacta proveedores. |
+| Entorno de prueba | Windows, backend/venv, SQLite temporal y Uvicorn local con puerto de prueba. GitHub Actions está configurado; las mediciones son locales. |
 | Pruebas previas medidas | 14 de backend y 6 de React. Todas aprobadas. Tiempo de proceso: 3,437 s + 6,188 s = 9,625 s. Tiempo interno informado por unittest: 0,468 s; por Jest: 3,171 s. |
 
-La medición inicial consta en evidencias/baseline-1.txt y baseline-summary.json. El tiempo de proceso incluye arranque e importaciones; no debe compararse como si fuera únicamente el tiempo de las aserciones.
+La línea base consta en evidencias/baseline-1.txt y baseline-summary.json. El tiempo de proceso incluye arranque y carga de módulos; por eso supera el tiempo interno de cada framework.
 
-Supuesto S1. El inventario CP01 a CP08 se reconstruye para este taller a partir del contrato de pedidos y de las funciones del proyecto. Sus identificadores y prioridades son una propuesta para homologar con el inventario del taller anterior.
+Supuesto S1. Los casos CP01 a CP08 se reconstruyeron a partir del proyecto. Sus identificadores y prioridades deberán contrastarse con el inventario del taller anterior.
 
-Supuesto S2. Frecuencia, estabilidad, costo de automatización y prioridades de riesgo son valoraciones técnicas de este ejercicio. Las duraciones y frecuencias del cálculo económico son estimaciones de planificación y se distinguen de los tiempos medidos.
+Supuesto S2. Las calificaciones de frecuencia, riesgo, estabilidad y costo son valoraciones de este taller. Los tiempos del análisis económico son estimaciones de planificación.
 
 <!-- pagebreak -->
 
@@ -41,19 +41,19 @@ Supuesto S2. Frecuencia, estabilidad, costo de automatización y prioridades de 
 | 5 Cypress | b | Pruebas web de extremo a extremo con ejecución y depuración visual en el navegador. |
 | 6 Pirámide de automatización | f | Muchas pruebas unitarias, menos de integración y pocas de interfaz. |
 
-Las capacidades se contrastaron con la documentación oficial de pytest, Selenium, Postman, Cypress y JUnit [1 a 5]. Cypress también permite pruebas de componentes y API; la relación solicitada resume su papel E2E.
+Las correspondencias se contrastaron con la documentación oficial [1 a 5]. Cypress también permite probar componentes y API, además de los recorridos de extremo a extremo.
 
 ## Actividad 3 Selección de los casos de prueba
 
-Se aplica IA = F + R + E − C. Cada variable toma valores de 1 a 5. R vale 5 para prioridad alta, 3 para media y 1 para baja. F alta representa una regresión frecuente; E alta, una regla estable; C alta, mayor esfuerzo de automatización y mantenimiento.
+La selección utiliza el índice de automatización IA = F + R + E − C, con valores de 1 a 5. F representa la frecuencia; R, el riesgo; E, la estabilidad, y C, el costo de automatizar y mantener. La prioridad alta equivale a R = 5; la media, a 3, y la baja, a 1.
 
-La regla es automatizar con IA ≥ 8, evaluar entre 4 y 7 y mantener manual con IA ≤ 3. Las pruebas exploratorias y de usabilidad se conservan manuales.
+La regla recomienda automatizar con IA ≥ 8, evaluar entre 4 y 7 y mantener manual con IA ≤ 3. La exploración y la usabilidad se conservan manuales.
 
 | ID y caso | F | R | E | C | IA | Decisión |
 | --- | --- | --- | --- | --- | --- | --- |
-| CP01 Cantidades en límites 0 1 30 31 | 5 | 5 | 5 | 1 | 14 | Automatizar |
+| CP01 Cantidades de 0, 1, 30 y 31 unidades | 5 | 5 | 5 | 1 | 14 | Automatizar |
 | CP02 Carrito vacío | 5 | 5 | 5 | 1 | 14 | Automatizar |
-| CP03 Dirección de 4 5 250 251 caracteres | 5 | 3 | 5 | 1 | 12 | Automatizar |
+| CP03 Dirección de 4, 5, 250 y 251 caracteres | 5 | 3 | 5 | 1 | 12 | Automatizar |
 | CP04 Servicios adicionales duplicados | 4 | 3 | 5 | 1 | 11 | Automatizar |
 | CP05 Crear pedido y calcular total en servidor | 5 | 5 | 5 | 3 | 12 | Automatizar |
 | CP06 Crear pedido sin sesión | 5 | 5 | 5 | 2 | 13 | Automatizar |
@@ -64,25 +64,23 @@ Procedimiento. CP01: 5 + 5 + 5 − 1 = 14; CP02: 5 + 5 + 5 − 1 = 14; CP03: 5 +
 
 <!-- pagebreak -->
 
-### Justificación de cada decisión
+### Razones para automatizar o mantener la prueba manual
 
-CP01. La cantidad debe permanecer entre 1 y 30. Una regresión afecta directamente la validez del pedido. Los cuatro valores cubren ambos límites y sus vecinos exteriores; un validador puro permite probarlos con bajo costo.
+**CP01.** Los valores 0, 1, 30 y 31 cubren los límites permitidos de 1 a 30 y sus vecinos exteriores. La regla es estable y se verifica sin dependencias externas, por lo que conviene repetirla en cada regresión.
 
-CP02. Un pedido sin productos carece de sentido de negocio. Se verifica que Pydantic rechace items vacío y que el error corresponda a ese campo. La regla es estable y se comprueba sin base de datos.
+**CP02.** Un carrito vacío no debe convertirse en pedido. Pydantic debe rechazar items vacío y señalar ese campo como origen del error. La comprobación es estable y no requiere base de datos.
 
-CP03. El contrato exige de 5 a 250 caracteres en la dirección. Su riesgo se estima medio porque la validación de formato no garantiza que una dirección sea entregable. Se automatiza el límite técnico con cuatro valores y se conserva la evaluación del contenido real para el proceso operativo.
+**CP03.** Las cuatro longitudes comprueban el rango de 5 a 250 caracteres. El riesgo es medio porque validar el formato evita entradas inválidas, aunque una entrega también exige revisar el contenido de la dirección.
 
-CP04. Un adicional repetido puede producir una solicitud ambigua y cobros incorrectos si se procesa dos veces. El validador unique_addons ya expresa una regla estable, de bajo costo y comprobable con una lista duplicada.
+**CP04.** Un adicional repetido vuelve ambigua la solicitud y podría causar un cobro duplicado. El validador unique_addons expresa una regla estable, comprobable con una lista repetida y de bajo costo.
 
-CP05. El total debe provenir del catálogo del servidor. Se envían dos productos de 25.000 COP, un adicional de 5.000 COP y un total falso de 1 COP. Se exige respuesta 201, total real de 55.000 COP, desglose y persistencia. El riesgo económico justifica preparar servidor, autenticación y SQLite temporal.
+**CP05.** La prueba envía dos unidades de 25.000 COP, un adicional de 5.000 COP y un total alterado de 1 COP. Exige respuesta 201, desglose de 55.000 COP y persistencia del cálculo del servidor. El riesgo económico justifica preparar autenticación y base temporal.
 
-CP06. La ausencia de sesión debe producir 401 y ningún pedido nuevo. Es una frontera de acceso de riesgo alto y su prueba API es repetible. La fixture entrega una base nueva para demostrar que el rechazo no escribió registros.
+**CP06.** Una solicitud sin sesión debe devolver 401 y dejar vacía la tabla de pedidos. La base nueva por prueba permite comprobar de forma independiente esta restricción de acceso de riesgo alto.
 
-CP07. Se observa si una persona comprende el carrito, los costos y la programación de entrega en móvil. Las aserciones funcionales no sustituyen el juicio sobre claridad y facilidad de uso. Se mantiene manual, en concordancia con el IA y la excepción de usabilidad del taller.
+**CP07.** La usabilidad del carrito móvil requiere observar si una persona comprende los productos, los costos y la entrega. Se mantiene manual porque depende de la experiencia de uso, de acuerdo con el índice y el taller.
 
-CP08. La exploración combina búsquedas, filtros y recuperación ante estados inesperados para descubrir problemas que no tienen todavía un oráculo definido. Automatizar un guion fijo perdería parte del objetivo exploratorio; se conserva manual y se automatizarán después los defectos reproducibles que se descubran.
-
-Las ocho decisiones respetan la regla. Las prioridades propuestas de CP03, CP04, CP07 y CP08 son medias; las demás son altas. No se usa una prioridad baja en este conjunto.
+**CP08.** La exploración busca problemas todavía sin un resultado esperado definido mediante búsquedas, filtros y recuperación ante situaciones inesperadas. Se mantiene manual; los defectos reproducibles podrán convertirse después en pruebas automatizadas.
 
 ## Actividad 4 Pirámide y selección de herramientas
 
@@ -95,20 +93,20 @@ Las ocho decisiones respetan la regla. Las prioridades propuestas de CP03, CP04,
 | Interfaz y E2E | Ninguno en esta implementación | 0 | 0,00 % |
 | Total automatizado | CP01 a CP06 | 6 | 100,00 % |
 
-Porcentaje = casos del nivel ÷ 6 × 100. La distribución tiene una base mayor que el nivel de integración. La cima queda pendiente: añadir pocos recorridos de compra desde navegador completaría la pirámide. La API satisface el nivel superior exigido para esta entrega. Por ejecuciones parametrizadas, la distribución nueva es 10 unitarias de 12 = 83,33 % y 2 API de 12 = 16,67 %. Las seis pruebas React previas son de componentes con dobles de API, por lo que no se cuentan como E2E.
+Porcentaje = casos del nivel ÷ 6 × 100. La distribución sigue la base amplia de la pirámide; para completarla faltan pocos recorridos E2E de compra. La API satisface el nivel superior del taller. Por ejecuciones, hay 10 unitarias de 12 = 83,33 % y 2 API de 12 = 16,67 %. Las seis pruebas React previas son de componentes con API simulada.
 
 <!-- pagebreak -->
 
 ### Matriz de decisión ponderada
 
-Se comparan cuatro candidatas compatibles con al menos una interfaz del stack. Las notas son valoraciones propuestas de 1 a 5, donde 5 representa mayor conveniencia. Se evalúa el alcance concreto de esta entrega: validadores Python y API de pedidos. Los pesos priorizan compatibilidad y ejecución en CI. No son resultados de un benchmark.
+La matriz compara cuatro herramientas para los validadores Python y la API de pedidos. Las notas, de 1 a 5, expresan una conveniencia estimada para este proyecto. Los pesos priorizan compatibilidad e integración continua.
 
 | Criterio | Peso | pytest | Newman | Cypress | Selenium |
 | --- | --- | --- | --- | --- | --- |
-| Compatibilidad con el stack | 25 % | 5 | 4 | 5 | 4 |
+| Compatibilidad con las tecnologías del proyecto | 25 % | 5 | 4 | 5 | 4 |
 | Integración con CI | 20 % | 5 | 5 | 5 | 5 |
 | Facilidad de aprendizaje estimada | 15 % | 4 | 4 | 3 | 3 |
-| Cobertura del alcance unitario y API | 15 % | 5 | 2 | 3 | 3 |
+| Cobertura de las pruebas unitarias y API | 15 % | 5 | 2 | 3 | 3 |
 | Mantenibilidad para este equipo | 15 % | 5 | 3 | 3 | 3 |
 | Costo de ejecución local sin servicio alojado | 10 % | 5 | 5 | 5 | 5 |
 | Total de pesos | 100 % | | | | |
@@ -124,21 +122,19 @@ Cypress: (25×5 + 20×5 + 15×3 + 15×3 + 15×3 + 10×5) ÷ 100 = 410 ÷ 100 = 4
 
 Selenium: (25×4 + 20×5 + 15×3 + 15×3 + 15×3 + 10×5) ÷ 100 = 385 ÷ 100 = 3,85.
 
-Las notas de compatibilidad reflejan que pytest ejecuta Python y admite la suite unittest existente; Cypress encaja con JavaScript y React; Newman prueba la API HTTP desde Node; Selenium dispone de bindings Python para navegador. Newman no sustituye directamente las unitarias del schema y los navegadores añaden preparación que esta entrega API no requiere. Las notas de aprendizaje y mantenimiento presuponen experiencia del equipo en su stack actual. El costo se refiere al ejecutor local; no presupone gratuidad de todos los servicios comerciales asociados [1 a 5].
+pytest ejecuta Python y admite unittest; Cypress encaja con JavaScript y React; Newman ejecuta colecciones HTTP desde Node, y Selenium controla navegadores desde Python. Aprendizaje y mantenimiento presuponen familiaridad con las tecnologías del proyecto. El costo se refiere al ejecutor local, sin servicios alojados ni funciones comerciales adicionales [1 a 5].
 
 ### Herramienta elegida por nivel
 
-Unitarias del backend. Se elige pytest por parametrización, fixtures e integración con las pruebas existentes. Se conserva unittest como API de asercciones de las clases previas. JUnit se descarta porque el backend no utiliza Java. Newman, Cypress y Selenium no aportan ventajas para ejecutar directamente los validadores Python.
+Pruebas unitarias. Se elige pytest por sus parámetros, fixtures y compatibilidad con unittest. JUnit se descarta porque el backend no usa Java. Las otras candidatas se orientan a HTTP o al navegador y son menos directas para verificar validadores Python.
 
-Integración y API. Se elige pytest con requests para enviar HTTP real al servidor de prueba y revisar tanto JSON como persistencia. Newman es viable para compartir colecciones, pero introduciría otro formato y otra preparación de datos para seis casos ya mantenidos en Python. Selenium y Cypress añaden un navegador innecesario para este contrato HTTP.
+Integración y API. pytest con requests permite comprobar HTTP real, JSON y persistencia. Newman facilitaría compartir colecciones, pero exigiría otro formato y preparación de datos. Selenium y Cypress añaden preparación de navegador que el contrato HTTP de esta entrega no requiere.
 
-Interfaz. Las pruebas de componentes existentes conservan Jest. Para una futura cima E2E se propone Cypress por el frontend React y su depuración visual; no se ha implementado ese nivel. Selenium queda como alternativa si se requiere una matriz de navegadores o mantener las pruebas de navegador en Python [2, 4].
+Interfaz. Los componentes conservan Jest. Se propone Cypress para futuros recorridos E2E por su afinidad con React y su depuración visual. Selenium sería una alternativa para ampliar navegadores o escribir las pruebas en Python [2, 4].
 
 <!-- pagebreak -->
 
 ## Actividad 5 Pruebas manuales y retorno de inversión
-
-### Escenarios del proyecto
 
 | Escenario | Tipo | Decisión | Justificación |
 | --- | --- | --- | --- |
@@ -151,7 +147,7 @@ Interfaz. Las pruebas de componentes existentes conservan Jest. Para una futura 
 
 ### Punto de equilibrio del flujo de creación de pedido
 
-El flujo económico corresponde a CP05: preparar cliente y catálogo, crear un pedido con adicional, comprobar el desglose y revisar su almacenamiento. Los costos siguientes son supuestos S3 de planificación en minutos de trabajo. No proceden de una medición de productividad del equipo.
+El cálculo de CP05 comprende preparar datos, crear el pedido y verificarlo. Los valores son minutos de trabajo estimados como supuesto S3, pendientes de contrastar con tiempos reales.
 
 | Variable | Valor | Procedencia y composición |
 | --- | --- | --- |
@@ -160,11 +156,11 @@ El flujo económico corresponde a CP05: preparar cliente y catálogo, crear un p
 | C_aut | 1 min por ciclo | Estimación amortizada: ejecución 0,1 + revisión y mantenimiento 0,9. Incluye trabajo humano; no equivale al tiempo del runner. |
 | Ciclos previstos | 60 | Supuesto S4: tres regresiones semanales durante veinte semanas. |
 
-N* = C_auto ÷ (C_man − C_aut) = 180 ÷ (8 − 1) = 25,714 ciclos. Se redondea hacia arriba: desde el ciclo 26 el costo acumulado automatizado resulta menor. El denominador es positivo; si C_aut fuese igual o mayor a C_man, no habría ahorro por repetición.
+N* = C_auto ÷ (C_man − C_aut) = 180 ÷ (8 − 1) = 25,714 ciclos. La inversión se recuperaría desde el ciclo 26. Este ahorro requiere que C_aut sea menor que C_man; con costos iguales o mayores, la repetición no compensaría la inversión inicial.
 
-Con 60 ciclos, el costo manual sería 60×8 = 480 min. El automatizado sería 180 + 60×1 = 240 min. El ahorro neto estimado es 480 − 240 = 240 min, es decir, cuatro horas. El retorno respecto al costo automatizado total es 240÷240×100 = 100 %.
+Para los 60 ciclos previstos, la ejecución manual costaría 60 × 8 = 480 min. La alternativa automatizada costaría 180 + 60 × 1 = 240 min. La diferencia sería de 240 min, equivalentes a cuatro horas. Calculado sobre el costo automatizado total, el retorno estimado es 240 ÷ 240 × 100 = 100 %.
 
-Conviene automatizar bajo estos supuestos porque 60 supera 26 y el flujo tiene riesgo alto. Con solo 10 ciclos, el manual costaría 80 min y el automatizado 190 min; no se recuperaría la inversión en ese horizonte. Si el mantenimiento sube a 3 min por ciclo, N* = 180÷(8−3) = 36; con 60 ciclos aún habría ahorro, de 120 min. El equipo debe reemplazar los supuestos por tiempos reales conforme use la suite.
+Con 60 ciclos se supera el equilibrio de 26 y conviene automatizar este flujo de riesgo alto. En solo 10 ciclos, el costo manual sería 80 min y el automatizado 190 min. Si C_aut subiera a 3 min, N* = 180 ÷ (8 − 3) = 36 y el ahorro en 60 ciclos sería 120 min.
 
 <!-- pagebreak -->
 
@@ -172,7 +168,7 @@ Conviene automatizar bajo estos supuestos porque 60 supera 26 y el flujo tiene r
 
 ### Trazabilidad entre selección y código
 
-Todos los casos implementados tienen IA ≥ 8. Las cuatro funciones unitarias prueban el schema sin red ni base de datos; las dos funciones API recorren HTTP, autenticación, servicio, repositorio y SQLite temporal.
+Los seis casos implementados obtuvieron IA ≥ 8. Las cuatro funciones unitarias verifican el esquema de entrada sin usar red ni base de datos. Las dos pruebas API recorren la solicitud HTTP, la autenticación, el servicio y el repositorio hasta SQLite temporal.
 
 | Caso | Archivo dentro de backend/tests/unit3 | Comportamiento y ejecuciones |
 | --- | --- | --- |
@@ -183,9 +179,9 @@ Todos los casos implementados tienen IA ≥ 8. Las cuatro funciones unitarias pr
 | CP05 | test_orders_http.py | test_cp05_create_order_uses_catalog_prices; 201, desglose, 55.000 COP y fila persistida; 1 ejecución. |
 | CP06 | test_orders_http.py | test_cp06_order_requires_session_and_does_not_write; 401, detalle de sesión y tabla vacía; 1 ejecución. |
 
-La fixture order_payload crea un diccionario nuevo por caso y parámetro. La fixture order_http crea SQLite por prueba, prepara cliente, producto y adicional, sustituye get_db y abre Uvicorn en un puerto efímero. Una señal Event confirma el arranque con plazo máximo de diez segundos. Las solicitudes tienen timeout de cinco segundos. No hay espera fija para sincronizar.
+order_payload entrega datos nuevos por caso y parámetro. order_http crea SQLite independiente, prepara cliente, producto y adicional, sustituye get_db e inicia Uvicorn en un puerto disponible. Una señal Event confirma el arranque en un máximo de diez segundos; cada solicitud tiene cinco segundos de espera. La sincronización depende de una condición observable.
 
-El bloque finally cierra requests.Session, detiene y espera el hilo del servidor, cierra el socket, restaura la dependencia anterior y libera el motor. Las credenciales JWT son solo de prueba. El runner fija DATABASE_URL y UPLOAD_DIR temporales antes de importar app.main, cuya factoría aplica migraciones. La base local del negocio no se utiliza. El flujo verificado es contra entrega y no hace cobros.
+El bloque finally cierra la sesión HTTP y el socket, detiene el servidor, espera su hilo, restaura get_db y libera el motor. Antes de importar app.main, el ejecutor asigna DATABASE_URL y UPLOAD_DIR temporales porque la aplicación aplica migraciones al crearse. Usa JWT de prueba y pago contra entrega para mantener el aislamiento.
 
 ### Preparación y comando único
 
@@ -202,13 +198,13 @@ Ejecución completa después de instalar las dependencias:
 python scripts/run_unit3.py
 ```
 
-El script usa backend/venv si existe y, en su defecto, el Python que lo ejecutó. Lanza las tres etapas, conserva stdout y stderr, extrae conteos de JUnit XML y JSON de Jest, y devuelve un código distinto de cero cuando alguna falla. No instala paquetes durante las pruebas. La actualización de .github/workflows/ci.yml incorpora pytest y el ejemplo CitaSalud al job backend; el job frontend mantiene sus comprobaciones. La verificación reportada aquí es local.
+El script usa backend/venv si existe o el Python que lo invocó. Ejecuta las tres etapas, guarda la consola y obtiene los conteos de JUnit XML y JSON de Jest. Ante un fallo devuelve un código de error. Las dependencias se instalan previamente. En .github/workflows/ci.yml, pytest y CitaSalud se incorporan al trabajo de backend; frontend conserva sus comprobaciones. La verificación reportada es local.
 
 <!-- pagebreak -->
 
 ### Resultados medidos y evidencia
 
-La verificación conjunta se hizo el 4 de noviembre de 2026 con python scripts/run_unit3.py --repeat 3. Cada ciclo inició procesos y datos temporales nuevos. Los tiempos son duraciones de proceso, incluidos sus arranques.
+La suite completa se verificó el 4 de noviembre de 2026 mediante python scripts/run_unit3.py --repeat 3. Cada ciclo comenzó con procesos y datos temporales nuevos. La tabla recoge la duración de cada proceso, incluido el arranque.
 
 | Etapa | Pruebas por ciclo | Ciclo 1 | Ciclo 2 | Ciclo 3 |
 | --- | --- | --- | --- | --- |
@@ -217,7 +213,7 @@ La verificación conjunta se hizo el 4 de noviembre de 2026 con python scripts/r
 | Ejemplo CitaSalud | 7 | 1,083 s | 1,253 s | 1,056 s |
 | Total | 39 | 11,225 s | 10,134 s | 10,004 s |
 
-Los 117 resultados observados fueron aprobados: 39 pruebas × 3 ciclos. Hay 32 pruebas del proyecto, de las cuales 12 son nuevas, y siete ejecuciones del ejemplo pedagógico. No se suman los tres ciclos para inflar el tamaño de la suite. El promedio de los tiempos de las etapas por ciclo es (11,225 + 10,134 + 10,004) ÷ 3 = 10,588 s.
+Las 39 pruebas aprobaron en los tres ciclos, para un total de 117 resultados satisfactorios. El proyecto aporta 32 pruebas, incluidas las 12 nuevas, y el ejemplo pedagógico aporta siete ejecuciones. El promedio de las duraciones acumuladas por ciclo fue (11,225 + 10,134 + 10,004) ÷ 3 = 10,588 s.
 
 Extracto literal del ciclo 1 de evidencias/suite-1.txt:
 
@@ -229,17 +225,17 @@ Tests:       6 passed, 6 total
 RESULT: PASS; 39 tests; cycle 1
 ```
 
-Las salidas completas están en evidencias/suite-1.txt, suite-2.txt y suite-3.txt; los conteos y tiempos estructurados, en evidencias/suite-summary.json. El warning corresponde al uso de httpx en TestClient de las pruebas existentes y permanece visible. La nueva API usa requests. No hubo fallos, errores ni omisiones en los ciclos.
+La consola está en evidencias/suite-1.txt, suite-2.txt y suite-3.txt; los conteos y tiempos, en evidencias/suite-summary.json. La advertencia corresponde a httpx con TestClient en las pruebas existentes; los casos nuevos usan requests. No hubo fallos, errores ni omisiones.
 
-Tasa de inestabilidad observada. Se consideran inestables las pruebas que alternan aprobado y fallido sin cambios de código. No se observó ninguna: 0÷39×100 = 0 % en la suite conjunta y 0÷32×100 = 0 % para las pruebas del proyecto. Tres ciclos permiten una observación inicial, no demostrar ausencia definitiva de inestabilidad. No se aplicaron reintentos para ocultar fallos.
+La inestabilidad observada fue 0 ÷ 39 × 100 = 0 % en el conjunto y 0 ÷ 32 × 100 = 0 % en el proyecto. Ningún caso alternó entre aprobación y fallo sin cambios de código. Los tres ciclos, sin reintentos, ofrecen una primera referencia de estabilidad que deberá ampliarse con el uso.
 
-### Commit y declaración del uso de IA
+### Registro de cambios y uso de inteligencia artificial
 
-Commit local de implementación y evidencias: 890a60a9fa7ee33d3663e378538a1776a5243b43. Mensaje: test: automatizar casos de pedidos y diagnostico de Unidad 3. Rama: codex/taller-unidad3-automatizacion. Se inspecciona con git show 890a60a9. El informe se incorpora en un commit posterior.
+La implementación y las evidencias están en el commit local 890a60a9fa7ee33d3663e378538a1776a5243b43, rama codex/taller-unidad3-automatizacion. Su mensaje es «test: automatizar casos de pedidos y diagnostico de Unidad 3» y se revisa con git show 890a60a9. La documentación queda en commits posteriores.
 
-Enlace de referencia al commit en GitHub, utilizable cuando se publique la rama: https://github.com/Destroc422/Desarrollo-avanzado-aplicaciones-en-red/commit/890a60a9fa7ee33d3663e378538a1776a5243b43. La entrega conserva commits locales; no se afirma que esa revisión esté publicada en el remoto.
+El [enlace al commit de implementación](https://github.com/Destroc422/Desarrollo-avanzado-aplicaciones-en-red/commit/890a60a9fa7ee33d3663e378538a1776a5243b43) será accesible al publicar la rama en GitHub. Al preparar este informe, los commits permanecen locales.
 
-Se utilizó Codex para analizar el código, proponer los casos, generar fixtures, pruebas y documentación. La verificación consistió en revisar el contrato real y las aserciones, ejecutar primero las 20 pruebas anteriores, ejecutar las 12 pruebas nuevas y comprobar tres ciclos completos de 39 resultados. El ejemplo de CitaSalud también se ejecutó con orden inverso y aprobó sus siete ejecuciones. Los cálculos del IA, puntajes y retorno se muestran para poder revisarlos; sus supuestos se mantienen explícitos.
+Se utilizó Codex para analizar el proyecto y preparar casos, fixtures, pruebas y documentación. El código se contrastó con el contrato de pedidos y sus aserciones; se ejecutaron las 20 pruebas previas, las 12 nuevas y tres ciclos de 39 resultados. CitaSalud también aprobó siete ejecuciones en orden inverso. Los cálculos y supuestos quedan explícitos para su revisión.
 
 <!-- pagebreak -->
 
@@ -257,22 +253,22 @@ Se utilizó Codex para analizar el código, proponer los casos, generar fixtures
 | time.sleep(10) | Espera fija | Desperdicia tiempo cuando el proceso es rápido y no garantiza disponibilidad cuando es lento. |
 | enviar_recordatorio no se importa | Resolución de nombres | Un NameError impide comprobar el recordatorio. |
 | Envío sin sustituir al proveedor | Dependencia externa | Red, credenciales o cuotas producen fallos ajenos al código y posibles mensajes reales. |
-| assert resultado solo exige truthiness | Aserción insuficiente | Un valor verdadero puede corresponder a otro destinatario o contenido incorrecto. |
+| assert resultado solo comprueba un valor verdadero | Aserción insuficiente | Un valor verdadero puede corresponder a otro destinatario o contenido incorrecto. |
 | No se comprueba el vínculo cita teléfono | Cobertura incompleta | Podría enviarse un recordatorio de una cita a otra persona. |
 
 ### Contrato de la suite corregida
 
-El siguiente ejemplo utiliza un contrato pedagógico explícito. Agenda.agendar_cita recibe documento, fecha con zona y teléfono; devuelve un ID y guarda la cita. cancelar_cita devuelve True cuando cancela una cita activa y False cuando no existe o ya está cancelada. enviar_recordatorio recibe el ID, obtiene el teléfono de esa cita y llama al proveedor; si está cancelada, no envía.
+El contrato del ejemplo establece que Agenda.agendar_cita recibe documento, fecha con zona y teléfono, guarda la cita y devuelve su ID. cancelar_cita devuelve True al cancelar una cita activa y False si no existe o ya está cancelada. enviar_recordatorio obtiene el teléfono por el ID de la cita y envía solo si permanece activa.
 
-El servicio y la suite completos están en ejemplo_citasalud/servicio.py y ejemplo_citasalud/test_servicio.py. Este contrato permite ejecutar y comprobar la corrección del ejemplo; la integración con una implementación real de CitaSalud requeriría adaptar sus importaciones y firmas. Su función no es añadir una agenda médica al proyecto El Grillo.
+ejemplo_citasalud/servicio.py y ejemplo_citasalud/test_servicio.py contienen el servicio y la suite. Esta implementación pedagógica permite ejecutar las correcciones. Su aplicación a CitaSalud real requeriría adaptar importaciones y firmas.
 
-Las fixtures tienen alcance de función. Cada prueba obtiene un almacén nuevo, un reloj fijo y un doble del proveedor. Los mismos valores ficticios pueden reutilizarse porque no hay estado compartido. El reloj fijo establece ahora y la fecha de cada cita se deriva a partir de él, por lo que la suite no caduca cuando cambia la fecha del equipo.
+Las fixtures de alcance de función proporcionan un almacén nuevo, un reloj fijo y un doble del proveedor por prueba. Los datos ficticios pueden reutilizarse sin compartir estado. Las citas se calculan a partir del reloj controlado, por lo que la suite no caduca con la fecha del equipo.
 
 <!-- pagebreak -->
 
 ### Fixtures y doble del servicio externo
 
-La preparación siguiente corresponde a la suite ejecutable. create_autospec con spec_set limita el doble al contrato Notificador y comprueba la firma de enviar. El bloque finally limpia el almacén incluso si falla una aserción. No hay red ni espera fija [1].
+Las fixtures preparan y limpian los datos en cada ejecución [1]. El doble se crea con create_autospec y spec_set para respetar el contrato Notificador y la firma de enviar. El bloque finally vacía el almacén aunque falle una aserción. Con esta preparación, las pruebas no necesitan red ni esperas fijas.
 
 ```python
 from datetime import datetime, timedelta, timezone
@@ -309,9 +305,9 @@ def agenda(ahora, notificador):
         almacen.clear()
 ```
 
-La comprobación del doble demuestra qué se pidió enviar y si el servicio propaga la respuesta del proveedor. La entrega de un SMS y un eventual planificador asíncrono necesitan pruebas de integración separadas; un mock no demuestra esos comportamientos externos.
+Las comprobaciones del doble permiten revisar el destinatario, el contenido y la respuesta que el servicio recibe del proveedor. La entrega efectiva de un SMS y el comportamiento de un planificador asíncrono requieren pruebas de integración adicionales.
 
-El ejemplo amplía los tres casos iniciales con la supresión del recordatorio al cancelar, el rechazo del proveedor y los límites temporales pasado y presente. En total son seis funciones y siete ejecuciones por la parametrización del último caso.
+Además de los tres casos originales, la suite comprueba que una cita cancelada no genere un recordatorio, que se propague el rechazo del proveedor y que se rechacen fechas pasadas o presentes. Son seis funciones y siete ejecuciones, debido a la parametrización del último caso.
 
 Comando del ejemplo desde la raíz del proyecto:
 
@@ -323,7 +319,7 @@ backend/venv/Scripts/python.exe -m pytest docs/unidad3/ejemplo_citasalud -v
 
 ### Reescritura de los tres casos iniciales
 
-Cada caso prepara su cita, de modo que cancelar y recordar funcionan sin ejecutar antes la prueba de creación. Las aserciones comprueban datos y efectos concretos.
+Cada caso crea la cita que necesita. Por eso, la cancelación y el recordatorio pueden probarse de manera individual o en un orden distinto. Las aserciones revisan los datos guardados y los efectos de cada operación.
 
 ```python
 def test_agendar_guarda_los_datos_de_la_cita(
@@ -369,23 +365,23 @@ def test_recordatorio_envia_al_telefono_de_su_cita(
 
 ## Referencias y archivos de la entrega
 
-Las capacidades de herramientas se consultaron el 4 de noviembre de 2026 en documentación oficial. Los puntajes, prioridades y costos son decisiones justificadas de este taller, no evaluaciones publicadas por esas fuentes.
+Las fuentes oficiales se consultaron el 4 de noviembre de 2026 para contrastar las capacidades de las herramientas. Los puntajes de la matriz, las prioridades y los costos corresponden a las valoraciones y supuestos de este taller.
 
-1. pytest. Fixtures y parametrización. https://docs.pytest.org/en/stable/how-to/fixtures.html y https://docs.pytest.org/en/stable/how-to/parametrize.html
+1. pytest. [Uso de fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html) y [parametrización de pruebas](https://docs.pytest.org/en/stable/how-to/parametrize.html).
 
-2. Selenium. WebDriver. https://www.selenium.dev/documentation/webdriver/
+2. Selenium. [Documentación de WebDriver](https://www.selenium.dev/documentation/webdriver/).
 
-3. Postman. Instalación y ejecución de Newman. https://learning.postman.com/docs/collections/using-newman-cli/installing-running-newman
+3. Postman. [Instalación y ejecución de Newman](https://learning.postman.com/docs/collections/using-newman-cli/installing-running-newman).
 
-4. Cypress. Tipos de pruebas. https://docs.cypress.io/app/core-concepts/testing-types
+4. Cypress. [Tipos de pruebas](https://docs.cypress.io/app/core-concepts/testing-types).
 
-5. JUnit. Guía de referencia y plataforma JVM. https://docs.junit.org/6.1.3/overview.html
+5. JUnit. [Guía de referencia y plataforma JVM](https://docs.junit.org/6.1.3/overview.html).
 
-El código del proyecto que fundamenta los casos se encuentra en backend/app/schemas/order.py, backend/app/services/orders.py y backend/app/routes/orders.py. Las pruebas previas se conservan en backend/tests y frontend/src. README.md y docs/CONTRATO_PEDIDOS.md describen el stack y el flujo de pedidos.
+Los casos se basan en backend/app/schemas/order.py, backend/app/services/orders.py y backend/app/routes/orders.py. Las pruebas previas están en backend/tests y frontend/src. README.md y docs/CONTRATO_PEDIDOS.md describen las tecnologías y el flujo de pedidos.
 
 | Archivo o carpeta | Propósito |
 | --- | --- |
-| docs/unidad3/Taller_Unidad_3_Desarrollado.docx | Informe editable con el desarrollo de las siete actividades. |
+| docs/unidad3/Taller_Unidad_3_Informe_Profesional.docx | Informe editable con el desarrollo de las siete actividades. |
 | docs/unidad3/ENTREGA.md | Versión de texto del mismo desarrollo. |
 | backend/tests/unit3/ | Cuatro funciones unitarias, dos API y fixtures compartidas. |
 | scripts/run_unit3.py | Ejecución única, aislamiento y registro de resultados. |
@@ -394,4 +390,4 @@ El código del proyecto que fundamenta los casos se encuentra en backend/app/sch
 | backend/requirements-test.txt | Dependencias de pruebas, con pytest y requests. |
 | .github/workflows/ci.yml | Integración de las nuevas pruebas en el job backend. |
 
-La entrega permite revisar cada decisión desde su caso CP, localizar su prueba y contrastar el resultado con la salida de consola. Las estimaciones económicas y el inventario propuesto se identifican como supuestos para que puedan ajustarse al trabajo previo del equipo.
+Estos archivos permiten relacionar cada caso seleccionado con su implementación y su resultado. El inventario propuesto y las estimaciones económicas pueden ajustarse al trabajo previo y a los tiempos que el equipo registre durante el mantenimiento de la suite.
