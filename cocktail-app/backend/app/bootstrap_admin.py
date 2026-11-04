@@ -5,7 +5,7 @@ from getpass import getpass
 from .auth import get_password_hash
 from .database.session import SessionLocal
 from .database.session import engine
-from .database.migrations import upgrade_existing_sqlite_schema
+from .database.migrations import upgrade_database
 from .models import UserModel
 
 
@@ -22,7 +22,7 @@ def main() -> None:
 
     db = SessionLocal()
     try:
-        upgrade_existing_sqlite_schema(engine)
+        upgrade_database(engine)
         user = db.query(UserModel).filter(UserModel.username == username).first()
         if user:
             user.role = "admin"

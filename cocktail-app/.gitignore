@@ -10,11 +10,14 @@ backend/.env.*
 .env.*
 !.env.example
 backend/uploads/
+backend/backups/
 backend/*.db
 backend/*.sqlite3
 backend/*.sqlite
 *.db-shm
 *.db-wal
+*.out.log
+*.err.log
 uploads/
 
 # Node and Create React App

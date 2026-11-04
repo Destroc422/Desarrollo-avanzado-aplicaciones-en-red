@@ -1,3 +1,10 @@
+import json
+import logging
+import re
+import time
+import uuid
+from datetime import datetime, timezone
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -6,8 +13,8 @@ from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .core.config import FRONTEND_ORIGINS, UPLOAD_DIR
-from .database.migrations import upgrade_existing_sqlite_schema
-from .database.session import Base, engine
+from .database.migrations import upgrade_database
+from .database.session import engine
 from .exceptions import (
     global_exception_handler,
     http_exception_handler,
@@ -17,10 +24,13 @@ from .models import CocktailModel, OrderModel, ServiceAddonModel, UserModel
 from .routes import auth, business, cocktails, external_catalog, orders, service_addons, uploads
 
 
+http_logger = logging.getLogger("app.http")
+http_logger.setLevel(logging.INFO)
+REQUEST_ID_PATTERN = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
+
 def create_app() -> FastAPI:
-    # Importing models above registers the complete schema before create_all.
-    Base.metadata.create_all(bind=engine)
-    upgrade_existing_sqlite_schema(engine)
+    upgrade_database(engine)
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
     application = FastAPI(
@@ -33,8 +43,35 @@ def create_app() -> FastAPI:
         allow_origins=FRONTEND_ORIGINS,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Accept", "Authorization", "Content-Type"],
+        allow_headers=["Accept", "Authorization", "Content-Type", "X-Request-ID"],
+        expose_headers=["X-Request-ID"],
     )
+
+    @application.middleware("http")
+    async def log_request(request, call_next):
+        supplied_id = request.headers.get("X-Request-ID", "")
+        request_id = supplied_id if REQUEST_ID_PATTERN.fullmatch(supplied_id) else uuid.uuid4().hex
+        request.state.request_id = request_id
+        started_at = time.perf_counter()
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request_id
+        http_logger.info(
+            json.dumps(
+                {
+                    "event": "http_request",
+                    "timestamp": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+                    "request_id": request_id,
+                    "actor_id": getattr(request.state, "actor_id", None),
+                    "method": request.method,
+                    "path": request.url.path,
+                    "status": response.status_code,
+                    "duration_ms": round((time.perf_counter() - started_at) * 1000, 2),
+                },
+                separators=(",", ":"),
+            )
+        )
+        return response
+
     application.add_exception_handler(Exception, global_exception_handler)
     application.add_exception_handler(StarletteHTTPException, http_exception_handler)
     application.add_exception_handler(RequestValidationError, validation_exception_handler)

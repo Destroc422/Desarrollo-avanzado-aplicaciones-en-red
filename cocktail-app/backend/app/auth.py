@@ -1,7 +1,9 @@
 from datetime import datetime, timedelta, timezone
+import hashlib
+import hmac
 from typing import Callable
 
-from fastapi import Cookie, Depends, HTTPException, status
+from fastapi import Cookie, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from passlib.context import CryptContext
@@ -41,6 +43,7 @@ def _unauthorized() -> HTTPException:
 
 
 async def get_current_user(
+    request: Request,
     bearer_token: str | None = Depends(oauth2_scheme),
     session_cookie: str | None = Cookie(default=None, alias=COOKIE_NAME),
     db: Session = Depends(get_db),
@@ -57,6 +60,9 @@ async def get_current_user(
     user = db.query(UserModel).filter(UserModel.id == user_id).first()
     if not user or not user.is_active:
         raise _unauthorized()
+    request.state.actor_id = hmac.new(
+        SECRET_KEY.encode("utf-8"), str(user.id).encode("utf-8"), hashlib.sha256
+    ).hexdigest()[:16]
     return user
 
 

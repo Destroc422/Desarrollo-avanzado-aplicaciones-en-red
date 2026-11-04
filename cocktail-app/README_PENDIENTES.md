@@ -58,36 +58,41 @@ versión accesible fuera del equipo de desarrollo.
 
 ### Migraciones y preparación para producción
 
-- [ ] Sustituir la creación automática de tablas por migraciones versionadas
-  (por ejemplo, Alembic) y documentar el procedimiento de actualización y
-  reversión.
+- [x] Sustituir la creación automática de tablas por una revisión inicial
+  versionada con Alembic y documentar actualización/restauración. La revisión
+  base no permite `downgrade` porque podría adoptar tablas con datos previos;
+  para volver a un estado anterior se restaura una copia verificada.
 - [ ] Mantener SQLite únicamente para desarrollo y configurar PostgreSQL para
   los entornos compartidos o de producción.
 - [x] Usar rutas absolutas configurables para la base de datos y el
   almacenamiento de imágenes, para que el directorio de trabajo no cambie el
   comportamiento.
-- [ ] Definir copias de seguridad, restauración y una política de retención de
-  datos e imágenes.
+- [x] Añadir script de copia SQLite e imágenes, comprobación de integridad,
+  extracción a una carpeta aislada y retención local configurable.
 
 **Criterios de finalización verificables**
 
 - En una base vacía, el comando de migración crea el esquema completo sin
   ejecutar código de siembra involuntario.
-- Una migración de ejemplo se aplica y revierte en una base temporal.
+- La revisión inicial se aplica en bases nuevas y SQLite legado; al no ser
+  reversible con seguridad, la vuelta atrás se realiza restaurando una copia
+  verificada.
 - La aplicación se conecta a PostgreSQL mediante configuración de entorno y
   ejecuta su suite de pruebas de integración.
 - Se puede restaurar una copia de seguridad documentada en un entorno aislado.
 
 ### Pruebas y CI
 
-- [ ] Añadir pruebas unitarias para servicios, validaciones, autorización y
-  adaptación de datos.
-- [ ] Añadir pruebas de API para autenticación, CRUD de cócteles, paginación,
-  filtros, errores y cargas de imágenes.
-- [ ] Añadir pruebas de interfaz para estados de carga, vacío, error, formulario
-  de administración y cierre de sesión.
-- [ ] Configurar linting, formateo, comprobación de dependencias y ejecución de
-  pruebas en integración continua.
+- [x] Añadir pruebas unitarias para reglas de pedidos, validaciones,
+  autorización y privacidad entre clientes.
+- [x] Añadir pruebas de API para creación de pedidos, autenticación,
+  autorización, validación y recurso inexistente. **Pendiente:** ampliar la
+  cobertura de CRUD, filtros y carga de imágenes.
+- [x] Añadir pruebas de interfaz para estados de carga, vacío, error, formulario
+  de administración y cierre de sesión. Queda ampliar validaciones y CRUD.
+- [x] Configurar integración continua para las pruebas de backend, pruebas
+  frontend disponibles, lint estricto y build de producción. **Pendiente:**
+  formateo y análisis de dependencias.
 
 **Criterios de finalización verificables**
 
@@ -119,8 +124,9 @@ versión accesible fuera del equipo de desarrollo.
 
 ### Observabilidad
 
-- [ ] Implementar logs estructurados con nivel, identificador de solicitud,
-  usuario anonimizado, ruta, método, estado y duración.
+- [x] Implementar logs JSON con identificador validado, usuario anonimizado con
+  HMAC, ruta, método, estado, fecha y duración. Los errores evitan exponer
+  trazas al cliente. **Pendiente:** recogerlos en un agregador operativo.
 - [x] Exponer endpoints de salud y preparación (`/health` y `/ready`) sin datos
   sensibles.
 - [ ] Registrar métricas operativas: latencia, tasa de errores, autenticaciones,
@@ -138,13 +144,11 @@ versión accesible fuera del equipo de desarrollo.
 
 ### Gestión de imágenes
 
-- [ ] Separar el almacenamiento de medios de los archivos estáticos de la
-  aplicación; usar volumen persistente en desarrollo y almacenamiento de
-  objetos/CDN en producción cuando corresponda.
-- [ ] Generar nombres únicos, miniaturas y variantes optimizadas; conservar
-  `alt` descriptivo como parte de los datos del cóctel.
-- [ ] Eliminar de forma controlada las imágenes huérfanas y definir qué ocurre
-  al reemplazar o borrar un cóctel.
+- [x] Usar nombres únicos y volumen persistente en el Compose de desarrollo;
+  al reemplazar o eliminar un producto se limpia su imagen local.
+- [ ] Usar almacenamiento de objetos/CDN en producción cuando corresponda y
+  generar miniaturas optimizadas.
+- [ ] Conservar `alt` descriptivo como dato editable del cóctel.
 
 **Criterios de finalización verificables**
 
@@ -158,8 +162,8 @@ versión accesible fuera del equipo de desarrollo.
 
 - [ ] Usar elementos semánticos, etiquetas asociadas a controles, foco visible,
   navegación completa por teclado y contraste suficiente.
-- [ ] Gestionar el foco y el cierre con `Escape` en modales; anunciar errores y
-  estados de carga mediante regiones accesibles.
+- [x] Gestionar el foco, contener navegación `Tab` y cerrar con `Escape` en
+  modales; anunciar estados de carga y errores mediante regiones accesibles.
 - [ ] Proporcionar textos alternativos útiles, estados vacíos y mensajes de
   error recuperables en catálogo, autenticación y administración.
 - [ ] Verificar diseño adaptable en móvil, tableta y escritorio.
@@ -176,12 +180,12 @@ versión accesible fuera del equipo de desarrollo.
 
 ### Despliegue reproducible
 
-- [ ] Crear imágenes de contenedor para frontend y backend, con dependencias
-  bloqueadas y un `docker-compose` para desarrollo integrado.
+- [x] Crear imágenes de contenedor para frontend y backend y un
+  `docker-compose` integrado para desarrollo.
 - [ ] Definir variables de entorno por ambiente, un proxy inverso/TLS y una
   configuración separada para desarrollo, pruebas y producción.
-- [ ] Automatizar el despliegue únicamente después de aprobar build, pruebas,
-  migraciones y comprobaciones de salud.
+- [x] Automatizar pruebas y build en CI. **Pendiente:** automatizar el
+  despliegue en un ambiente externo después de aprobar migraciones y salud.
 - [ ] Documentar configuración, arranque local, despliegue, reversión y
   respuesta ante incidentes.
 
@@ -194,15 +198,28 @@ versión accesible fuera del equipo de desarrollo.
 - Las imágenes de contenedor no se ejecutan como `root`, no incluyen secretos y
   superan el análisis de vulnerabilidades acordado por el equipo.
 
-## Estado tras las correcciones de octubre de 2026
+## Estado tras las correcciones de noviembre de 2026
 
-La API versionada, roles, sesión por cookie HTTP-only, registro de clientes,
-catálogo, cálculo de costos, carga validada de imágenes, servicios, pedidos y
-flujo de pago Wompi con verificación de eventos están implementados en el
-código. **No se han ejecutado pruebas automatizadas en esta entrega.** Los pagos
-requieren credenciales Wompi y una URL HTTPS pública; el catálogo del negocio y
-los datos de contacto deben completarse con precios e información reales. La
-migración SQLite es aditiva, pero todavía no sustituye a Alembic.
+El flujo de pedido ahora está separado entre route/controller, service y
+repository. Se añadieron pruebas de servicio y API, una revisión inicial de
+Alembic compatible con el esquema SQLite anterior, pruebas de migración y un
+script probado para copiar/restaurar SQLite e imágenes. Se añadieron CI y
+Docker Compose de desarrollo. Pasan las 14 pruebas de backend, las 6 pruebas de
+frontend, lint estricto y build de producción. Los escenarios de catálogo,
+formulario de administración y cierre de sesión ya tienen cobertura; siguen
+pendientes más validaciones y CRUD. El Compose y los servicios externos deben
+probarse en un ambiente de despliegue. `docker compose config` valida; la
+construcción de imágenes queda sin comprobar mientras Docker Desktop Engine no
+esté iniciado.
+
+La API incorpora logs JSON por solicitud, un ID de correlación devuelto en
+`X-Request-ID` y un identificador de actor con HMAC; los logs no incluyen
+credenciales ni datos de contacto.
+
+Wompi requiere credenciales reales, URL HTTPS pública y webhook configurado; el
+catálogo y los datos de contacto deben completarse con precios e información
+reales. PostgreSQL, observabilidad, accesibilidad manual, optimización de
+imágenes, CI de despliegue y backups externos siguen pendientes.
 
 ## Revisión de cierre
 

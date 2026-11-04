@@ -59,6 +59,50 @@ Para una API en otro origen, define `REACT_APP_API_URL` en `frontend/.env.local`
 - Imágenes limitadas a 5 MB y formatos JPG, PNG, GIF o WebP; los archivos reciben nombres aleatorios.
 - Respuestas de error uniformes, rutas versionadas, control de roles y compatibilidad con pantallas móviles.
 
+## Arquitectura y contrato de pedidos
+
+La funcionalidad vertical de referencia es crear un pedido:
+
+```text
+Frontend → POST /api/v1/orders → route/controller → service → repository → SQLAlchemy/SQLite
+          ← OrderRead JSON ←───────────────────────────────────────────────────────────────
+```
+
+La ruta HTTP valida identidad y formato, el servicio comprueba disponibilidad y calcula el total, y el repositorio concentra las consultas y escrituras. El frontend nunca envía precios confiables: estos se obtienen del catálogo del servidor. Request, response, códigos HTTP y pruebas están descritos en [docs/CONTRATO_PEDIDOS.md](docs/CONTRATO_PEDIDOS.md); el estado del proyecto está en [docs/SEMÁFORO.md](docs/SEMÁFORO.md).
+
+## Migraciones, pruebas y copias
+
+Al iniciar la API se aplica el esquema versionado con Alembic. La revisión inicial crea una base vacía o adopta el SQLite anterior y conserva sus registros. Como puede adoptar datos existentes, la revisión base no permite `downgrade`; para volver a un estado anterior se debe restaurar una copia verificada.
+
+```powershell
+cd backend
+python -m alembic upgrade head
+python -m pip install -r requirements-test.txt
+python -m unittest discover -s tests -v
+```
+
+La suite usa bases SQLite temporales. Para crear una copia verificada de la base y las imágenes (retención local por defecto de 30 días):
+
+```powershell
+python -m scripts.backup_sqlite
+```
+
+Para extraer y validar una copia en una carpeta nueva, sin reemplazar la base activa:
+
+```powershell
+python -m scripts.backup_sqlite --restore .\backups\elgrillo-backup-YYYYMMDDTHHMMSSZ.zip --restore-to .\restore-check
+```
+
+## Ejecución con Docker Compose
+
+Configura primero `backend/.env` como se describe arriba y luego desde la raíz:
+
+```powershell
+docker compose up --build
+```
+
+La interfaz queda en `http://localhost:3000`, la API en `http://localhost:8000`, y los datos e imágenes persisten en el volumen `grillo_data`. La imagen de la API y la del frontend usan usuarios no root. Para producción se necesita todavía un proxy TLS, orígenes y URLs reales, almacenamiento de backups fuera del host y revisar la configuración con los secretos del ambiente.
+
 ## Datos y pagos
 
 La aplicación crea tablas nuevas y aplica cambios aditivos al archivo SQLite existente. No borra los datos previos. Las cuentas antiguas con rol administrador pasan a cliente al aplicar la actualización; usa el comando de administrador para volver a otorgar el rol autorizado. Los cócteles antiguos sin precio válido quedan ocultos hasta que el personal los complete con un precio real.
@@ -69,6 +113,7 @@ Completa teléfono, dirección, correo e Instagram del negocio con datos reales 
 
 ## Límites conocidos
 
-- SQLite y migración aditiva cubren la instalación actual; aún se requiere definir migraciones versionadas y una base de datos compartida para producción.
-- No se han añadido pruebas automatizadas, CI, TLS ni copias de seguridad en esta entrega.
+- SQLite y Alembic cubren el desarrollo y la actualización del esquema local; PostgreSQL aún no está configurado ni probado como base compartida.
+- Hay pruebas automáticas de API, servicios, migración y backup, además de CI para frontend y backend; aún faltan pruebas de pantallas, revisión manual de accesibilidad, métricas y alertas.
+- Se añadió Docker Compose para desarrollo. No hay despliegue productivo, proxy TLS, backups externos ni política de recuperación operativa.
 - La integración de Wompi requiere credenciales, URL pública HTTPS y configuración de webhooks antes de aceptar pagos reales.
