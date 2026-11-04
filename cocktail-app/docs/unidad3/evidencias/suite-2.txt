@@ -1,0 +1,82 @@
+Mode: suite; cycle: 2; Python 3.14.7; OS: Windows
+
+=== backend ===
+============================= test session starts =============================
+platform win32 -- Python 3.14.7, pytest-8.4.2, pluggy-1.7.0 -- <project>\backend\venv\Scripts\python.exe
+rootdir: <project>\backend
+plugins: anyio-4.15.1
+collecting ... collected 26 items
+
+tests/test_api_orders.py::OrderApiTests::test_customer_cannot_use_staff_catalog_mutation PASSED [  3%]
+tests/test_api_orders.py::OrderApiTests::test_invalid_request_returns_422_and_does_not_create_order PASSED [  7%]
+tests/test_api_orders.py::OrderApiTests::test_missing_product_returns_404 PASSED [ 11%]
+tests/test_api_orders.py::OrderApiTests::test_order_creation_requires_authentication PASSED [ 15%]
+tests/test_api_orders.py::OrderApiTests::test_order_request_returns_created_and_server_calculated_total PASSED [ 19%]
+tests/test_api_orders.py::OrderApiTests::test_request_logs_include_correlation_and_anonymous_actor_id PASSED [ 23%]
+tests/test_backup_sqlite.py::SqliteBackupTests::test_backup_and_restore_preserve_database_and_uploads PASSED [ 26%]
+tests/test_migrations.py::AlembicMigrationTests::test_migrates_a_fresh_database_and_records_revision PASSED [ 30%]
+tests/test_migrations.py::AlembicMigrationTests::test_migrates_legacy_sqlite_without_losing_accounts PASSED [ 34%]
+tests/test_order_service.py::CreateOrderServiceTests::test_creates_order_using_database_prices PASSED [ 38%]
+tests/test_order_service.py::CreateOrderServiceTests::test_customer_cannot_distinguish_another_users_order PASSED [ 42%]
+tests/test_order_service.py::CreateOrderServiceTests::test_missing_order_is_reported_as_not_found PASSED [ 46%]
+tests/test_order_service.py::CreateOrderServiceTests::test_rejects_invalid_quantity_before_database_write PASSED [ 50%]
+tests/test_order_service.py::CreateOrderServiceTests::test_rejects_product_that_does_not_exist_or_is_unavailable PASSED [ 53%]
+tests/unit3/test_order_validation.py::test_cp01_quantity_boundaries[below-minimum] PASSED [ 57%]
+tests/unit3/test_order_validation.py::test_cp01_quantity_boundaries[minimum] PASSED [ 61%]
+tests/unit3/test_order_validation.py::test_cp01_quantity_boundaries[maximum] PASSED [ 65%]
+tests/unit3/test_order_validation.py::test_cp01_quantity_boundaries[above-maximum] PASSED [ 69%]
+tests/unit3/test_order_validation.py::test_cp02_empty_cart_is_rejected PASSED [ 73%]
+tests/unit3/test_order_validation.py::test_cp03_address_boundaries[below-minimum] PASSED [ 76%]
+tests/unit3/test_order_validation.py::test_cp03_address_boundaries[minimum] PASSED [ 80%]
+tests/unit3/test_order_validation.py::test_cp03_address_boundaries[maximum] PASSED [ 84%]
+tests/unit3/test_order_validation.py::test_cp03_address_boundaries[above-maximum] PASSED [ 88%]
+tests/unit3/test_order_validation.py::test_cp04_duplicate_addons_are_rejected PASSED [ 92%]
+tests/unit3/test_orders_http.py::test_cp05_create_order_uses_catalog_prices PASSED [ 96%]
+tests/unit3/test_orders_http.py::test_cp06_order_requires_session_and_does_not_write PASSED [100%]
+
+============================== warnings summary ===============================
+venv\Lib\site-packages\fastapi\testclient.py:1
+  <project>\backend\venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: C:\Users\capit\AppData\Local\Temp\grillo-unit3-zjdu73li\backend.xml -
+======================== 26 passed, 1 warning in 2.85s ========================
+Exit code: 0; wall time: 4.343 s
+
+=== frontend ===
+
+> frontend@0.1.0 test
+> react-scripts test --watchAll=false --runInBand --json --outputFile=C:\Users\capit\AppData\Local\Temp\grillo-unit3-zjdu73li\jest.json
+
+PASS src/App.test.js
+PASS src/hooks/useDialogAccessibility.test.js
+
+Test Suites: 2 passed, 2 total
+Tests:       6 passed, 6 total
+Snapshots:   0 total
+Time:        2.3 s
+Ran all test suites.
+Test results written to: ..\..\..\..\..\..\AppData\Local\Temp\grillo-unit3-zjdu73li\jest.json
+Exit code: 0; wall time: 4.538 s
+
+=== citasalud example ===
+============================= test session starts =============================
+platform win32 -- Python 3.14.7, pytest-8.4.2, pluggy-1.7.0 -- <project>\backend\venv\Scripts\python.exe
+rootdir: <project>
+plugins: anyio-4.15.1
+collecting ... collected 7 items
+
+docs/unidad3/ejemplo_citasalud/test_servicio.py::test_agendar_guarda_los_datos_de_la_cita PASSED [ 14%]
+docs/unidad3/ejemplo_citasalud/test_servicio.py::test_cancelar_modifica_solo_la_cita_indicada PASSED [ 28%]
+docs/unidad3/ejemplo_citasalud/test_servicio.py::test_recordatorio_envia_al_telefono_de_su_cita PASSED [ 42%]
+docs/unidad3/ejemplo_citasalud/test_servicio.py::test_cita_cancelada_no_envia_recordatorio PASSED [ 57%]
+docs/unidad3/ejemplo_citasalud/test_servicio.py::test_recordatorio_propaga_rechazo_del_proveedor PASSED [ 71%]
+docs/unidad3/ejemplo_citasalud/test_servicio.py::test_rechaza_citas_que_no_son_futuras[desfase0] PASSED [ 85%]
+docs/unidad3/ejemplo_citasalud/test_servicio.py::test_rechaza_citas_que_no_son_futuras[desfase1] PASSED [100%]
+
+- generated xml file: C:\Users\capit\AppData\Local\Temp\grillo-unit3-zjdu73li\citasalud.xml -
+============================== 7 passed in 0.16s ==============================
+Exit code: 0; wall time: 1.253 s
+
+RESULT: PASS; 39 tests; cycle 2

@@ -78,10 +78,18 @@ Al iniciar la API se aplica el esquema versionado con Alembic. La revisión inic
 cd backend
 python -m alembic upgrade head
 python -m pip install -r requirements-test.txt
-python -m unittest discover -s tests -v
+python -m pytest tests -v
 ```
 
-La suite usa bases SQLite temporales. Para crear una copia verificada de la base y las imágenes (retención local por defecto de 30 días):
+Para ejecutar todas las pruebas de la Unidad 3 desde la raíz de `cocktail-app`, después de instalar las dependencias del backend y ejecutar `npm ci` en `frontend`:
+
+```powershell
+python scripts/run_unit3.py
+```
+
+El ejecutor selecciona `backend/venv` si existe, aísla la base y las imágenes antes de importar la aplicación, y ejecuta las pruebas del backend, las de React y el ejemplo corregido de CitaSalud. Guarda la consola y los conteos en `docs/unidad3/evidencias`; devuelve un código distinto de cero si falla una etapa. `--repeat 3` permite observar la estabilidad en tres ciclos independientes. El informe y las instrucciones están en [docs/unidad3/ENTREGA.md](docs/unidad3/ENTREGA.md).
+
+Para crear una copia verificada de la base y las imágenes (retención local por defecto de 30 días):
 
 ```powershell
 python -m scripts.backup_sqlite

@@ -1,0 +1,29 @@
+{
+  "mode": "baseline",
+  "platform": "Windows",
+  "runs": [
+    {
+      "cycle": 1,
+      "status": "PASS",
+      "tests": 20,
+      "stages": [
+        {
+          "stage": "backend",
+          "exit_code": 0,
+          "wall_seconds": 3.437,
+          "tests": 14,
+          "reported_seconds": 0.468
+        },
+        {
+          "stage": "frontend",
+          "exit_code": 0,
+          "wall_seconds": 6.188,
+          "tests": 6,
+          "failures": 0,
+          "passed": 6,
+          "skipped": 0
+        }
+      ]
+    }
+  ]
+}

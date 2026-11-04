@@ -1,0 +1,108 @@
+{
+  "mode": "suite",
+  "platform": "Windows",
+  "runs": [
+    {
+      "cycle": 1,
+      "status": "PASS",
+      "tests": 39,
+      "stages": [
+        {
+          "stage": "backend",
+          "exit_code": 0,
+          "wall_seconds": 5.052,
+          "tests": 26,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "stage": "frontend",
+          "exit_code": 0,
+          "wall_seconds": 5.09,
+          "tests": 6,
+          "failures": 0,
+          "passed": 6,
+          "skipped": 0
+        },
+        {
+          "stage": "citasalud example",
+          "exit_code": 0,
+          "wall_seconds": 1.083,
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "cycle": 2,
+      "status": "PASS",
+      "tests": 39,
+      "stages": [
+        {
+          "stage": "backend",
+          "exit_code": 0,
+          "wall_seconds": 4.343,
+          "tests": 26,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "stage": "frontend",
+          "exit_code": 0,
+          "wall_seconds": 4.538,
+          "tests": 6,
+          "failures": 0,
+          "passed": 6,
+          "skipped": 0
+        },
+        {
+          "stage": "citasalud example",
+          "exit_code": 0,
+          "wall_seconds": 1.253,
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "cycle": 3,
+      "status": "PASS",
+      "tests": 39,
+      "stages": [
+        {
+          "stage": "backend",
+          "exit_code": 0,
+          "wall_seconds": 4.512,
+          "tests": 26,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "stage": "frontend",
+          "exit_code": 0,
+          "wall_seconds": 4.436,
+          "tests": 6,
+          "failures": 0,
+          "passed": 6,
+          "skipped": 0
+        },
+        {
+          "stage": "citasalud example",
+          "exit_code": 0,
+          "wall_seconds": 1.056,
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    }
+  ]
+}
