@@ -4,7 +4,19 @@ Taller práctico de la Unidad 3
 
 Proyecto integrador Estanco y Coctelería El Grillo
 
+## Integrantes del proyecto
+
+Jose Alejandro Quintero Cardenas
+
+Juan Felipe Rojas Escalante
+
+Wilder Esneider Zapasata
+
 4 de noviembre de 2026
+
+<!-- pagebreak -->
+
+## Presentación
 
 Para este taller elegí el flujo de pedidos de El Grillo. Me interesaba comprobar que la aplicación rechazara datos incorrectos, exigiera iniciar sesión y calculara el total con los precios del catálogo. Son reglas que afectan directamente a quien compra y conviene revisar cada vez que cambia el proyecto.
 
@@ -375,7 +387,7 @@ Los casos se basan en backend/app/schemas/order.py, backend/app/services/orders.
 
 | Archivo o carpeta | Propósito |
 | --- | --- |
-| docs/unidad3/Taller_Unidad_3_Informe_Revisado.docx | Informe editable con el desarrollo de las siete actividades. |
+| docs/unidad3/Taller_Unidad_3_Informe_Con_Portada.docx | Informe editable con portada y desarrollo de las siete actividades. |
 | docs/unidad3/ENTREGA.md | Versión de texto del mismo desarrollo. |
 | backend/tests/unit3/ | Cuatro funciones unitarias, dos API y fixtures compartidas. |
 | scripts/run_unit3.py | Ejecución única, aislamiento y registro de resultados. |
