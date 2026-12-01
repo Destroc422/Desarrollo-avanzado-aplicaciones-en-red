@@ -56,6 +56,7 @@ Para una API en otro origen, define `REACT_APP_API_URL` en `frontend/.env.local`
 - Registro de clientes con nombre, correo, teléfono, documento, dirección y ciudad.
 - Carrito, servicios adicionales, creación y consulta de pedidos y programación de entrega.
 - Panel de personal para mantener cócteles, costos de ingredientes, precios, imágenes, servicios y estados de pedido.
+- Texto alternativo editable para cada imagen de producto, usado en las vistas de catálogo y detalle.
 - Imágenes limitadas a 5 MB y formatos JPG, PNG, GIF o WebP; los archivos reciben nombres aleatorios.
 - Respuestas de error uniformes, rutas versionadas, control de roles y compatibilidad con pantallas móviles.
 
@@ -72,7 +73,7 @@ La ruta HTTP valida identidad y formato, el servicio comprueba disponibilidad y 
 
 ## Migraciones, pruebas y copias
 
-Al iniciar la API se aplica el esquema versionado con Alembic. La revisión inicial crea una base vacía o adopta el SQLite anterior y conserva sus registros. Como puede adoptar datos existentes, la revisión base no permite `downgrade`; para volver a un estado anterior se debe restaurar una copia verificada.
+Al iniciar la API se aplica el esquema versionado con Alembic. La migración `20261110_0002` agrega el texto alternativo a las imágenes de los cócteles. Para los productos existentes, el campo empieza vacío y el catálogo usa el nombre del cóctel. La revisión inicial crea una base vacía o adopta el SQLite anterior y conserva sus registros. Como puede adoptar datos existentes, la revisión base no permite `downgrade`; para volver a un estado anterior se debe restaurar una copia verificada.
 
 ```powershell
 cd backend

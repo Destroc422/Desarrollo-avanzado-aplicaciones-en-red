@@ -17,6 +17,7 @@ class CocktailFields(BaseModel):
     ingredients: list[IngredientInput] = Field(min_length=1, max_length=40)
     instructions: str = Field(default="", max_length=4000)
     image: str = Field(default="", max_length=500)
+    image_alt: str = Field(default="", max_length=240)
     is_available: bool = True
 
 
@@ -32,6 +33,7 @@ class CocktailUpdate(BaseModel):
     ingredients: list[IngredientInput] | None = Field(default=None, min_length=1, max_length=40)
     instructions: str | None = Field(default=None, max_length=4000)
     image: str | None = Field(default=None, max_length=500)
+    image_alt: str = Field(default="", max_length=240)
     is_available: bool | None = None
 
 
@@ -47,6 +49,7 @@ class CocktailRead(BaseModel):
     ingredients: list[IngredientInput]
     instructions: str
     image: str
+    image_alt: str
     is_available: bool
 
 

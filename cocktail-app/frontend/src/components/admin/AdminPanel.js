@@ -4,7 +4,7 @@ import { createServiceAddon, deleteServiceAddon, listServiceAddonsAdmin, updateS
 import { listAllOrders, updateOrderStatus } from '../../api/orders';
 import { getApiErrorMessage } from '../../api/http';
 
-const emptyProduct = { name: '', description: '', category: 'Cócteles', price_cop: '', instructions: '', ingredientsText: '', image: '', is_available: true };
+const emptyProduct = { name: '', description: '', category: 'Cócteles', price_cop: '', instructions: '', ingredientsText: '', image: '', image_alt: '', is_available: true };
 const emptyAddon = { name: '', description: '', price_cop: '' };
 const orderStatuses = ['confirmed', 'preparing', 'out_for_delivery', 'delivered', 'cancelled'];
 const money = (value) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value || 0);
@@ -54,7 +54,7 @@ export default function AdminPanel({ onLogout }) {
       const payload = {
         name: product.name.trim(), description: product.description.trim(), category: product.category.trim(),
         price_cop: Number(product.price_cop), instructions: product.instructions,
-        ingredients: parseIngredients(product.ingredientsText), image: product.image.trim(), is_available: product.is_available,
+        ingredients: parseIngredients(product.ingredientsText), image: product.image.trim(), image_alt: product.image_alt.trim(), is_available: product.is_available,
       };
       saved = editingProduct ? await updateCocktail(editingProduct.id, payload) : await createCocktail(payload);
       if (imageFile) await uploadCocktailImage(saved.id, imageFile);
@@ -71,7 +71,7 @@ export default function AdminPanel({ onLogout }) {
 
   function editProduct(row) {
     setEditingProduct(row);
-    setProduct({ ...row, price_cop: String(row.price_cop), ingredientsText: formatIngredients(row.ingredients) });
+    setProduct({ ...row, image_alt: row.image_alt ?? '', price_cop: String(row.price_cop), ingredientsText: formatIngredients(row.ingredients) });
     setImageFile(null);
     setTab('products');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -121,6 +121,7 @@ export default function AdminPanel({ onLogout }) {
           <label className="wide-field">Ingredientes y costos<textarea value={product.ingredientsText} onChange={(e) => setProduct({ ...product, ingredientsText: e.target.value })} placeholder={'Ron|50|ml|2500\nLimón|1|unidad|800'} required rows="4" /></label>
           <label className="wide-field">Preparación<textarea value={product.instructions} onChange={(e) => setProduct({ ...product, instructions: e.target.value })} rows="3" /></label>
           <label className="wide-field">URL de imagen existente (opcional)<input value={product.image} onChange={(e) => setProduct({ ...product, image: e.target.value })} /></label>
+          <label className="wide-field">Texto alternativo de la imagen<input value={product.image_alt} onChange={(e) => setProduct({ ...product, image_alt: e.target.value })} maxLength="240" placeholder="Describe la bebida y los detalles visibles de la foto" /></label>
           <label className="wide-field">Subir imagen JPG, PNG, GIF o WebP (máximo 5 MB)<input type="file" accept="image/jpeg,image/png,image/gif,image/webp" onChange={(e) => setImageFile(e.target.files?.[0] || null)} /></label>
           <label className="check-label"><input type="checkbox" checked={product.is_available} onChange={(e) => setProduct({ ...product, is_available: e.target.checked })} /> Disponible en el menú</label>
           <div className="wide-field form-actions"><button className="button button-primary" disabled={busy}>{busy ? 'Guardando…' : 'Guardar producto'}</button>{editingProduct && <button type="button" className="button button-quiet" onClick={() => { setProduct(emptyProduct); setEditingProduct(null); setImageFile(null); }}>Cancelar edición</button>}</div>

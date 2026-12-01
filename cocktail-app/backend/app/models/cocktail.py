@@ -14,4 +14,5 @@ class CocktailModel(Base):
     ingredients = Column(Text, nullable=False, default="[]")
     instructions = Column(Text, nullable=False, default="")
     image = Column(String(500), nullable=False, default="")
+    image_alt = Column(String(240), nullable=False, default="", server_default="")
     is_available = Column(Boolean, nullable=False, default=True)

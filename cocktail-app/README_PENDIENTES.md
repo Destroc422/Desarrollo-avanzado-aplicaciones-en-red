@@ -148,7 +148,8 @@ versión accesible fuera del equipo de desarrollo.
   al reemplazar o eliminar un producto se limpia su imagen local.
 - [ ] Usar almacenamiento de objetos/CDN en producción cuando corresponda y
   generar miniaturas optimizadas.
-- [ ] Conservar `alt` descriptivo como dato editable del cóctel.
+- [x] Conservar `alt` descriptivo como dato editable del cóctel y usarlo en
+  las imágenes del catálogo y del detalle.
 
 **Criterios de finalización verificables**
 

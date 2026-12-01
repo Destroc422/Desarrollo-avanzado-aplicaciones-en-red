@@ -57,6 +57,7 @@ def _serialize(row: CocktailModel) -> CocktailRead:
         ingredients=_ingredients_from_storage(row.ingredients),
         instructions=row.instructions or "",
         image=row.image or "",
+        image_alt=row.image_alt or "",
         is_available=bool(row.is_available),
     )
 
@@ -68,6 +69,8 @@ def _apply_payload(row: CocktailModel, values: dict) -> None:
         row.ingredients = json.dumps(serialized, ensure_ascii=False)
         row.estimated_cost_cop = _estimated_cost(ingredients)
     for key, value in values.items():
+        if key == "image_alt":
+            value = value.strip()
         setattr(row, key, value)
 
 

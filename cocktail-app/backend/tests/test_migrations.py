@@ -20,9 +20,11 @@ class AlembicMigrationTests(unittest.TestCase):
         self.assertIn("users", inspector.get_table_names())
         self.assertIn("cocktails", inspector.get_table_names())
         self.assertIn("orders", inspector.get_table_names())
+        cocktail_columns = {column["name"] for column in inspector.get_columns("cocktails")}
+        self.assertIn("image_alt", cocktail_columns)
         with self.engine.connect() as connection:
             revision = connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-        self.assertEqual(revision, "20261103_0001")
+        self.assertEqual(revision, "20261110_0002")
 
     def test_migrates_legacy_sqlite_without_losing_accounts(self):
         with self.engine.begin() as connection:
@@ -51,9 +53,10 @@ class AlembicMigrationTests(unittest.TestCase):
         self.assertIn("price_cop", cocktail_columns)
         with self.engine.connect() as connection:
             role = connection.execute(text("SELECT role FROM users WHERE username = 'old_admin'")).scalar_one()
-            name = connection.execute(text("SELECT name FROM cocktails WHERE id = 1")).scalar_one()
+            name, image_alt = connection.execute(text("SELECT name, image_alt FROM cocktails WHERE id = 1")).one()
         self.assertEqual(role, "customer")
         self.assertEqual(name, "Old product")
+        self.assertEqual(image_alt, "")
 
 
 if __name__ == "__main__":
