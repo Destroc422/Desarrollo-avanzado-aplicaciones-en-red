@@ -9,6 +9,7 @@ class CocktailModel(Base):
     name = Column(String(120), index=True, nullable=False)
     description = Column(Text, nullable=False, default="")
     category = Column(String(80), nullable=False, default="Cócteles")
+    taste_profile = Column(String(6), nullable=True)
     price_cop = Column(Integer, nullable=False, default=0)
     estimated_cost_cop = Column(Integer, nullable=False, default=0)
     ingredients = Column(Text, nullable=False, default="[]")

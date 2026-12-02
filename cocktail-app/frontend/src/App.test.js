@@ -63,6 +63,7 @@ describe('catálogo principal', () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
+    delete document.documentElement.dataset.theme;
     jest.clearAllMocks();
   });
 
@@ -95,6 +96,50 @@ describe('catálogo principal', () => {
 
     expect(container.textContent).toContain('No se pudo cargar el menú.');
     expect(container.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  test('recomienda tragos ordenables aunque el menú esté filtrado', async () => {
+    const drinks = [
+      { id: 1, name: 'Piña Colada', category: 'Tropicales', taste_profile: 'sweet', price_cop: 25000 },
+      { id: 2, name: 'Negroni', category: 'Clásicos', taste_profile: 'strong', price_cop: 30000 },
+      { id: 3, name: 'Mojito', category: 'Refrescantes', taste_profile: 'smooth', price_cop: 24000 },
+    ];
+    listCocktailCategories.mockResolvedValue(['Tropicales']);
+    listCocktails.mockImplementation(async ({ taste_profile, category }) => ({
+      items: drinks.filter((drink) => (!taste_profile || drink.taste_profile === taste_profile) && (!category || drink.category === category)),
+    }));
+    await renderApp();
+
+    const recommendations = container.querySelector('#recomendaciones');
+    expect(recommendations.textContent).toContain('Piña Colada');
+    const category = [...container.querySelectorAll('.cat-pill')].find((button) => button.textContent === 'Tropicales');
+    await act(async () => category.click());
+    expect(container.querySelectorAll('.cocktail-card')).toHaveLength(1);
+
+    await act(async () => recommendations.querySelector('input[value="smooth"]').click());
+    expect(recommendations.textContent).toContain('Mojito');
+    await act(async () => recommendations.querySelector('input[value="strong"]').click());
+    await act(async () => recommendations.querySelector('.taste-result').click());
+
+    const detail = container.querySelector('[role="dialog"]');
+    expect(detail.querySelector('h2').textContent).toBe('Negroni');
+    await act(async () => detail.querySelector('.button-primary').click());
+    expect(container.querySelector('.cart-shortcut').getAttribute('aria-label')).toBe('Carrito, 1 producto');
+  });
+
+  test('aplica y guarda la preferencia del modo oscuro', async () => {
+    listCocktails.mockResolvedValue({ items: [] });
+    localStorage.setItem('grillo-theme', 'dark');
+    await renderApp();
+
+    const toggle = container.querySelector('button[aria-label="Modo oscuro"]');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+
+    await act(async () => toggle.click());
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    expect(localStorage.getItem('grillo-theme')).toBe('light');
   });
 
   test('permite al personal abrir el formulario de administración', async () => {

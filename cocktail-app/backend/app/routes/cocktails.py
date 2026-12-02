@@ -18,6 +18,7 @@ from ..schemas.cocktail import (
     CocktailRead,
     CocktailUpdate,
     IngredientInput,
+    TasteProfile,
 )
 
 
@@ -52,6 +53,7 @@ def _serialize(row: CocktailModel) -> CocktailRead:
         name=row.name,
         description=row.description or "",
         category=row.category or "Cócteles",
+        taste_profile=row.taste_profile,
         price_cop=row.price_cop or 0,
         estimated_cost_cop=row.estimated_cost_cop or 0,
         ingredients=_ingredients_from_storage(row.ingredients),
@@ -85,12 +87,15 @@ def read_catalog(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=24, ge=1, le=100),
     db: Session = Depends(get_db),
+    taste_profile: TasteProfile | None = Query(default=None),
 ):
     query = db.query(CocktailModel).filter(CocktailModel.is_available.is_(True))
     if search.strip():
         query = query.filter(func.lower(CocktailModel.name).contains(search.strip().lower()))
     if category and category.strip():
         query = query.filter(CocktailModel.category == category.strip())
+    if taste_profile:
+        query = query.filter(CocktailModel.taste_profile == taste_profile)
     total = query.count()
     rows = (
         query.order_by(CocktailModel.name.asc())

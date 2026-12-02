@@ -3,8 +3,9 @@ import { createCocktail, deleteCocktail, listCocktailsAdmin, updateCocktail, upl
 import { createServiceAddon, deleteServiceAddon, listServiceAddonsAdmin, updateServiceAddon } from '../../api/business';
 import { listAllOrders, updateOrderStatus } from '../../api/orders';
 import { getApiErrorMessage } from '../../api/http';
+import { tasteProfiles } from '../../features/catalog/tasteProfiles';
 
-const emptyProduct = { name: '', description: '', category: 'Cócteles', price_cop: '', instructions: '', ingredientsText: '', image: '', image_alt: '', is_available: true };
+const emptyProduct = { name: '', description: '', category: 'Cócteles', price_cop: '', taste_profile: '', instructions: '', ingredientsText: '', image: '', image_alt: '', is_available: true };
 const emptyAddon = { name: '', description: '', price_cop: '' };
 const orderStatuses = ['confirmed', 'preparing', 'out_for_delivery', 'delivered', 'cancelled'];
 const money = (value) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value || 0);
@@ -20,7 +21,7 @@ function formatIngredients(items = []) {
   return items.map((item) => `${item.name}|${item.quantity}|${item.unit}|${item.unit_cost_cop}`).join('\n');
 }
 
-export default function AdminPanel({ onLogout }) {
+export default function AdminPanel({ onLogout, onCatalogChange }) {
   const [tab, setTab] = useState('products');
   const [products, setProducts] = useState([]);
   const [addons, setAddons] = useState([]);
@@ -53,7 +54,7 @@ export default function AdminPanel({ onLogout }) {
     try {
       const payload = {
         name: product.name.trim(), description: product.description.trim(), category: product.category.trim(),
-        price_cop: Number(product.price_cop), instructions: product.instructions,
+        price_cop: Number(product.price_cop), taste_profile: product.taste_profile || null, instructions: product.instructions,
         ingredients: parseIngredients(product.ingredientsText), image: product.image.trim(), image_alt: product.image_alt.trim(), is_available: product.is_available,
       };
       saved = editingProduct ? await updateCocktail(editingProduct.id, payload) : await createCocktail(payload);
@@ -66,12 +67,15 @@ export default function AdminPanel({ onLogout }) {
       }
       setError(saved ? `El producto se guardó, pero la imagen no pudo cargarse. ${getApiErrorMessage(err)}` : getApiErrorMessage(err, 'No fue posible guardar el producto.'));
     }
-    finally { setBusy(false); }
+    finally {
+      setBusy(false);
+      if (saved) onCatalogChange?.();
+    }
   }
 
   function editProduct(row) {
     setEditingProduct(row);
-    setProduct({ ...row, image_alt: row.image_alt ?? '', price_cop: String(row.price_cop), ingredientsText: formatIngredients(row.ingredients) });
+    setProduct({ ...row, image_alt: row.image_alt ?? '', price_cop: String(row.price_cop), taste_profile: row.taste_profile ?? '', ingredientsText: formatIngredients(row.ingredients) });
     setImageFile(null);
     setTab('products');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -79,7 +83,7 @@ export default function AdminPanel({ onLogout }) {
 
   async function removeProduct(row) {
     if (!window.confirm(`¿Eliminar ${row.name}?`)) return;
-    try { await deleteCocktail(row.id); setNotice('Producto eliminado.'); await refresh(); }
+    try { await deleteCocktail(row.id); setNotice('Producto eliminado.'); onCatalogChange?.(); await refresh(); }
     catch (err) { setError(getApiErrorMessage(err)); }
   }
 
@@ -117,6 +121,10 @@ export default function AdminPanel({ onLogout }) {
           <label>Nombre<input value={product.name} onChange={(e) => setProduct({ ...product, name: e.target.value })} required minLength="2" /></label>
           <label>Categoría<input value={product.category} onChange={(e) => setProduct({ ...product, category: e.target.value })} required /></label>
           <label>Precio de venta (COP)<input type="number" min="1" value={product.price_cop} onChange={(e) => setProduct({ ...product, price_cop: e.target.value })} required /></label>
+          <label>Perfil de sabor<select value={product.taste_profile} onChange={(e) => setProduct({ ...product, taste_profile: e.target.value })}>
+            <option value="">Sin perfil</option>
+            {tasteProfiles.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+          </select></label>
           <label className="wide-field">Descripción<textarea value={product.description} onChange={(e) => setProduct({ ...product, description: e.target.value })} required /></label>
           <label className="wide-field">Ingredientes y costos<textarea value={product.ingredientsText} onChange={(e) => setProduct({ ...product, ingredientsText: e.target.value })} placeholder={'Ron|50|ml|2500\nLimón|1|unidad|800'} required rows="4" /></label>
           <label className="wide-field">Preparación<textarea value={product.instructions} onChange={(e) => setProduct({ ...product, instructions: e.target.value })} rows="3" /></label>

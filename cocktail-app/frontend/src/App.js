@@ -1,13 +1,16 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { GlassWater, Search, ShoppingBag, User, Settings, X, Plus, Minus, Menu, LogOut } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { GlassWater, Search, ShoppingBag, User, Settings, X, Plus, Minus, Menu, LogOut, Moon, Sun } from 'lucide-react';
 import { getBusinessInfo, listServiceAddons, searchExternalRecipes } from './api/business';
 import { listCocktailCategories, listCocktails } from './api/cocktails';
 import { createOrder, getPaymentConfig, listMyOrders } from './api/orders';
 import { getApiErrorMessage } from './api/http';
 import { useAuth } from './features/auth/AuthContext';
+import { tasteProfiles } from './features/catalog/tasteProfiles';
 import { resolveImageUrl } from './utils/images';
+import TasteRecommendations from './components/TasteRecommendations';
 import AdminPanel from './components/admin/AdminPanel';
 import Login from './components/admin/Login';
+import useColorTheme from './hooks/useColorTheme';
 import useDialogAccessibility from './hooks/useDialogAccessibility';
 
 const initialCart = () => {
@@ -19,6 +22,10 @@ const initialCart = () => {
   }
 };
 const money = (value) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value || 0);
+
+function scrollToSection(sectionId) {
+  document.getElementById(sectionId)?.scrollIntoView?.({ behavior: 'smooth' });
+}
 
 function RegisterForm({ onCancel, onDone }) {
   const { register } = useAuth();
@@ -51,10 +58,15 @@ function RegisterForm({ onCancel, onDone }) {
 
 function App() {
   const { user, loading: authLoading, logout } = useAuth();
+  const [darkMode, toggleTheme] = useColorTheme();
   const [view, setView] = useState('home');
+  const pendingHomeSection = useRef(null);
   const [showAuth, setShowAuth] = useState('');
   const [mobileMenu, setMobileMenu] = useState(false);
   const [products, setProducts] = useState([]);
+  const [recommendedProducts, setRecommendedProducts] = useState([]);
+  const [recommendationsLoading, setRecommendationsLoading] = useState(true);
+  const [recommendationsRevision, setRecommendationsRevision] = useState(0);
   const [categories, setCategories] = useState([]);
   const [addons, setAddons] = useState([]);
   const [business, setBusiness] = useState({ name: 'Estanco y Coctelería El Grillo' });
@@ -97,6 +109,25 @@ function App() {
     refreshCatalog();
   }, [refreshCatalog]);
 
+  useEffect(() => {
+    let active = true;
+    setRecommendationsLoading(true);
+    const requests = tasteProfiles.map(({ value }) => listCocktails({ taste_profile: value, page: 1, page_size: 4 }));
+    Promise.allSettled(requests).then((pages) => {
+      if (!active) return;
+      setRecommendedProducts(pages.flatMap((page) => page.status === 'fulfilled' ? page.value?.items || [] : []));
+      setRecommendationsLoading(false);
+    });
+    return () => { active = false; };
+  }, [recommendationsRevision]);
+
+  useEffect(() => {
+    if (view === 'home' && pendingHomeSection.current) {
+      scrollToSection(pendingHomeSection.current);
+      pendingHomeSection.current = null;
+    }
+  }, [view]);
+
   useEffect(() => { localStorage.setItem('grillo-cart', JSON.stringify(cart)); }, [cart]);
   useEffect(() => { if (user) setCheckout((old) => ({ ...old, address: old.address || [user.address, user.city].filter(Boolean).join(', ') })); refreshOrders(); }, [user, refreshOrders]);
   useEffect(() => {
@@ -120,7 +151,22 @@ function App() {
   const subtotal = useMemo(() => cart.reduce((sum, item) => sum + item.price_cop * item.quantity, 0), [cart]);
   const isStaff = user && ['admin', 'editor'].includes(user.role);
 
-  function navigate(next) { setView(next); setMobileMenu(false); setMessage(''); setError(''); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function navigate(next, sectionId) {
+    setView(next);
+    setMobileMenu(false);
+    setMessage('');
+    setError('');
+    pendingHomeSection.current = null;
+    if (!sectionId) window.scrollTo({ top: 0, behavior: 'smooth' });
+    else if (view === next) scrollToSection(sectionId);
+    else pendingHomeSection.current = sectionId;
+  }
+
+  function refreshPublishedCatalog() {
+    refreshCatalog(searchTerm, selectedCategory);
+    listCocktailCategories().then(setCategories).catch(() => {});
+    setRecommendationsRevision((revision) => revision + 1);
+  }
   function addToCart(item) {
     setCart((old) => {
       const found = old.find((row) => row.id === item.id);
@@ -131,7 +177,12 @@ function App() {
   function changeQuantity(id, difference) {
     setCart((old) => old.map((row) => row.id === id ? { ...row, quantity: row.quantity + difference } : row).filter((row) => row.quantity > 0));
   }
-  function handleSearch(event) { event.preventDefault(); setSelectedCategory(''); refreshCatalog(searchTerm, ''); }
+  function handleSearch(event) {
+    event.preventDefault();
+    setSelectedCategory('');
+    refreshCatalog(searchTerm, '');
+    scrollToSection('catalogo');
+  }
   async function searchRecipes(event) {
     event.preventDefault(); setLoading(true); setError('');
     try { const data = await searchExternalRecipes({ search: externalSearch.trim() }); setRecipes(data.items || []); }
@@ -177,7 +228,8 @@ function App() {
 
   const nav = <>
     <a href="#menu" onClick={(e) => { e.preventDefault(); navigate('home'); }}>Inicio</a>
-    <a href="#catalogo" onClick={(e) => { e.preventDefault(); navigate('home'); document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' }); }}>Menú</a>
+    <a href="#catalogo" onClick={(e) => { e.preventDefault(); navigate('home', 'catalogo'); }}>Menú</a>
+    <a href="#recomendaciones" onClick={(e) => { e.preventDefault(); navigate('home', 'recomendaciones'); }}>Recomendaciones</a>
     <a href="#recetas" onClick={(e) => { e.preventDefault(); navigate('recipes'); }}>Recetas</a>
     <a href="#about" onClick={(e) => { e.preventDefault(); navigate('about'); }}>Nosotros</a>
     <a href="#contact" onClick={(e) => { e.preventDefault(); navigate('contact'); }}>Contacto</a>
@@ -188,19 +240,24 @@ function App() {
   return <div className="app-root">
     <header className="navbar">
       <button className="nav-logo" onClick={() => navigate('home')}><GlassWater size={30} /><span>{business.name || 'El Grillo'}</span></button>
-      <nav className={`nav-links ${mobileMenu ? 'open' : ''}`}>{nav}</nav>
+      <nav className={`nav-links ${mobileMenu ? 'open' : ''}`} id="site-navigation">{nav}</nav>
       <div className="nav-tools">
-        <button className="nav-action cart-shortcut" onClick={() => navigate('cart')} aria-label={`Carrito, ${cartCount} productos`}><ShoppingBag size={19} /><span>Carrito</span><b>{cartCount}</b></button>
-        {user ? <button className="nav-action account-action" onClick={signOut} title={`Cerrar sesión de ${user.username}`}><LogOut size={18} /><span>Salir</span></button> : <button className="nav-action account-action" onClick={() => setShowAuth('login')}><User size={18} /><span>Entrar</span></button>}
-        <button className="mobile-toggle" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Abrir menú"><Menu /></button>
+        <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label="Modo oscuro" aria-pressed={darkMode}>
+          {darkMode ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+          <span>Modo oscuro</span>
+        </button>
+        <button className="nav-action cart-shortcut" onClick={() => navigate('cart')} aria-label={`Carrito, ${cartCount} ${cartCount === 1 ? 'producto' : 'productos'}`}><ShoppingBag size={19} /><span>Carrito</span><b>{cartCount}</b></button>
+        {user ? <button className="nav-action account-action" onClick={signOut} aria-label={`Salir de la cuenta de ${user.username}`}><LogOut size={18} /><span>Salir</span></button> : <button className="nav-action account-action" onClick={() => setShowAuth('login')} aria-label="Entrar"><User size={18} /><span>Entrar</span></button>}
+        <button className="mobile-toggle" onClick={() => setMobileMenu(!mobileMenu)} aria-label={mobileMenu ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={mobileMenu} aria-controls="site-navigation"><Menu /></button>
       </div>
     </header>
 
     {message && <p className="notice success-msg" role="status">{message}<button onClick={() => setMessage('')} aria-label="Cerrar">×</button></p>}
     {error && <p className="notice error-msg" role="alert">{error}<button onClick={() => setError('')} aria-label="Cerrar">×</button></p>}
 
-    {view === 'home' && <>
+    {view === 'home' && <main>
       <section className="hero" id="menu"><p className="eyebrow">Sabor para compartir</p><h1>Un buen momento<br /><span>empieza con un brindis.</span></h1><p>Explora el menú de {business.name || 'El Grillo'}, arma tu pedido y elige cuándo recibirlo.</p><form className="search-wrapper" onSubmit={handleSearch}><Search size={19} /><input aria-label="Buscar en el menú" placeholder="Busca un producto del menú…" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} /><button className="button button-primary">Buscar</button></form></section>
+      <TasteRecommendations cocktails={recommendedProducts} loading={recommendationsLoading} onSelectCocktail={setSelectedProduct} formatPrice={money} />
       <section className="catalog-section" id="catalogo"><div className="section-heading"><div><p className="eyebrow">Menú del negocio</p><h2>El menú de El Grillo</h2></div><button className="text-button" onClick={() => { setSearchTerm(''); setSelectedCategory(''); refreshCatalog(); }}>Ver todo</button></div>
         {categories.length > 0 && <div className="categories"><button className={!selectedCategory ? 'cat-pill active' : 'cat-pill'} onClick={() => { setSelectedCategory(''); refreshCatalog(searchTerm); }}>Todas</button>{categories.map((category) => <button key={category} className={selectedCategory === category ? 'cat-pill active' : 'cat-pill'} onClick={() => { setSelectedCategory(category); refreshCatalog(searchTerm, category); }}>{category}</button>)}</div>}
         {loading && <p className="empty-state" role="status" aria-live="polite">Cargando menú…</p>}
@@ -209,7 +266,7 @@ function App() {
       </section>
       <section className="feature-band" id="recetas"><div><p className="eyebrow">Inspírate</p><h2>¿Quieres explorar recetas?</h2><p>Consulta el catálogo externo de preparaciones y sus ingredientes.</p></div><button className="button button-light" onClick={() => navigate('recipes')}>Ver recetas</button></section>
       <section className="about-preview"><p className="eyebrow">El negocio</p><h2>Un espacio para compartir</h2><p>{business.about || 'Conoce el menú y servicios de nuestro negocio.'}</p><button className="text-button" onClick={() => navigate('about')}>Conócenos</button></section>
-    </>}
+    </main>}
 
     {view === 'recipes' && <main className="page-container"><p className="eyebrow">Catálogo de consulta</p><h1>Recetas de cócteles</h1><p className="muted">Las recetas se consultan desde un servicio externo y no forman parte del menú de venta.</p><form className="search-wrapper recipe-search" onSubmit={searchRecipes}><Search /><input placeholder="Busca por nombre…" value={externalSearch} onChange={(e) => setExternalSearch(e.target.value)} required /><button className="button button-primary">Buscar</button></form><div className="recipe-grid">{recipes.map((recipe) => <article className="recipe-card" key={recipe.idDrink}><img src={recipe.strDrinkThumb} alt={recipe.strDrink} /><div><span className="card-tag">{recipe.strCategory || recipe.strAlcoholic || 'Receta'}</span><h2>{recipe.strDrink}</h2><button className="text-button" onClick={() => setSelectedProduct({ external: true, ...recipe })}>Ver ingredientes</button></div></article>)}</div>{!recipes.length && <p className="empty-state">Escribe el nombre de una receta para consultar el catálogo externo.</p>}</main>}
 
@@ -220,7 +277,7 @@ function App() {
 
     {view === 'orders' && <main className="page-container"><p className="eyebrow">Tu actividad</p><h1>Mis pedidos</h1>{user ? <>{orders.map((order) => <article className="order-card" key={order.id}><div className="section-heading"><div><h2>Pedido #{order.id}</h2><p>{new Date(order.created_at).toLocaleString('es-CO')}</p></div><span className={`status-pill status-${order.status}`}>{order.status.replaceAll('_', ' ')}</span></div><p>{order.items.map((item) => `${item.quantity} × ${item.name}`).join(', ')}</p>{order.addons.length > 0 && <p>Servicios: {order.addons.map((addon) => addon.name).join(', ')}</p>}<p>Entrega: {order.delivery_address}{order.delivery_scheduled_at ? ` · ${new Date(order.delivery_scheduled_at).toLocaleString('es-CO')}` : ''}</p><div className="section-heading"><strong>{money(order.total_cop)}</strong><span>Pago: {order.payment_status.replaceAll('_', ' ')}</span></div>{order.payment_method === 'wompi' && order.payment_status === 'pending' && <button className="button button-primary" onClick={() => retryPayment(order.id)}>Continuar pago en línea</button>}</article>)}{!orders.length && <p className="empty-state">Todavía no tienes pedidos.</p>}</> : <div className="empty-state"><p>Inicia sesión para consultar tus pedidos.</p><button className="button button-primary" onClick={() => setShowAuth('login')}>Iniciar sesión</button></div>}</main>}
 
-    {view === 'admin' && (isStaff ? <AdminPanel onLogout={signOut} /> : <main className="page-container"><p className="eyebrow">Acceso de personal</p><h1>Administración</h1>{user ? <p>Tu cuenta no tiene permisos para administrar el menú.</p> : <Login onCancel={() => navigate('home')} />}</main>)}
+    {view === 'admin' && (isStaff ? <AdminPanel onLogout={signOut} onCatalogChange={refreshPublishedCatalog} /> : <main className="page-container"><p className="eyebrow">Acceso de personal</p><h1>Administración</h1>{user ? <p>Tu cuenta no tiene permisos para administrar el menú.</p> : <Login onCancel={() => navigate('home')} />}</main>)}
 
     <footer className="footer"><div className="footer-brand"><GlassWater size={28} /><strong>{business.name || 'El Grillo'}</strong></div><div className="footer-links"><button onClick={() => navigate('about')}>Nosotros</button><button onClick={() => navigate('contact')}>Contacto</button><button onClick={() => setShowAuth(user ? '' : 'login')}>{user ? user.full_name : 'Mi cuenta'}</button></div><p>© {new Date().getFullYear()} {business.name || 'El Grillo'}. Catálogo y pedidos en línea.</p></footer>
 

@@ -4,6 +4,7 @@ import re
 import time
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -95,6 +96,8 @@ def create_app() -> FastAPI:
         return {"status": "ready", "database": "connected"}
 
     application.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
+    catalog_images = Path(__file__).with_name("static") / "catalog"
+    application.mount("/catalog-images", StaticFiles(directory=catalog_images), name="catalog-images")
     return application
 
 
