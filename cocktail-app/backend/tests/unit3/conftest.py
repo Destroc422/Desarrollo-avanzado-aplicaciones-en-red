@@ -32,6 +32,7 @@ class OrderHttpContext:
     base_url: str
     client: requests.Session
     headers: dict[str, str]
+    staff_headers: dict[str, str]
     product_id: int
     addon_id: int
     sessions: sessionmaker
@@ -59,11 +60,17 @@ def order_http(tmp_path):
             role="customer",
             is_active=True,
         )
+        staff = UserModel(
+            username="unit3_staff",
+            hashed_password="not-used-by-token-authentication",
+            role="admin",
+            is_active=True,
+        )
         product = CocktailModel(name="Mojito de prueba", price_cop=25000, is_available=True)
         addon = ServiceAddonModel(name="Entrega de prueba", price_cop=5000, is_active=True)
-        db.add_all([customer, product, addon])
+        db.add_all([customer, staff, product, addon])
         db.commit()
-        customer_id, product_id, addon_id = customer.id, product.id, addon.id
+        customer_id, staff_id, product_id, addon_id = customer.id, staff.id, product.id, addon.id
 
     def independent_db():
         with sessions() as db:
@@ -94,6 +101,7 @@ def order_http(tmp_path):
             base_url=f"http://127.0.0.1:{port}",
             client=client,
             headers={"Authorization": f"Bearer {create_access_token(customer_id)}"},
+            staff_headers={"Authorization": f"Bearer {create_access_token(staff_id)}"},
             product_id=product_id,
             addon_id=addon_id,
             sessions=sessions,
