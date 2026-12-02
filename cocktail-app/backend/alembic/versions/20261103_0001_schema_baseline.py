@@ -4,7 +4,7 @@ from alembic import op
 
 from app.database.migrations import upgrade_existing_sqlite_connection
 from app.database.session import Base
-from app.models import CocktailModel, OrderModel, ServiceAddonModel, UserModel
+from app import models  # noqa: F401  # Register the SQLAlchemy models in Base.metadata.
 
 
 revision = "20261103_0001"

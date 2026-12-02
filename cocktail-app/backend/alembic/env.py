@@ -5,7 +5,7 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.config import DATABASE_URL
 from app.database.session import Base
-from app.models import CocktailModel, OrderModel, ServiceAddonModel, UserModel
+from app import models  # noqa: F401  # Register the SQLAlchemy models in Base.metadata.
 
 
 config = context.config

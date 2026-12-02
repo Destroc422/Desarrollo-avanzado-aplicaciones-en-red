@@ -36,3 +36,9 @@ frontend/.env.*
 Thumbs.db
 .idea/
 .vscode/
+
+# Quality reports
+backend/.coverage
+backend/coverage.xml
+backend/pytest.xml
+frontend/coverage/

@@ -14,7 +14,6 @@ from ..core.config import (
     WOMPI_PUBLIC_KEY,
 )
 from ..database.session import get_db
-from ..models.order import OrderModel
 from ..models.user import UserModel
 from ..schemas.order import OrderCreate, OrderRead, OrderStatusUpdate
 from ..repositories import orders as order_repository

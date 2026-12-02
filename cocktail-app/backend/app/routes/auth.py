@@ -1,11 +1,10 @@
-from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from ..auth import create_access_token, get_current_user, get_password_hash, verify_password
-from ..core.config import ACCESS_TOKEN_EXPIRE_MINUTES, COOKIE_NAME, COOKIE_SECURE, FRONTEND_URL
+from ..core.config import ACCESS_TOKEN_EXPIRE_MINUTES, COOKIE_NAME, COOKIE_SECURE
 from ..database.session import get_db
 from ..models.user import UserModel
 from ..schemas.user import UserCreate, UserRead

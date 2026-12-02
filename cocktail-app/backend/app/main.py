@@ -20,7 +20,7 @@ from .exceptions import (
     http_exception_handler,
     validation_exception_handler,
 )
-from .models import CocktailModel, OrderModel, ServiceAddonModel, UserModel
+from . import models  # noqa: F401  # Register the SQLAlchemy models in Base.metadata.
 from .routes import auth, business, cocktails, external_catalog, orders, service_addons, uploads
 
 
