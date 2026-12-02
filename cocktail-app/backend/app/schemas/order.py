@@ -1,6 +1,6 @@
 from datetime import datetime
-from typing import Literal
-from pydantic import BaseModel, Field, field_validator
+from typing import Annotated, Literal
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 
 class OrderLineCreate(BaseModel):
@@ -11,7 +11,7 @@ class OrderLineCreate(BaseModel):
 class OrderCreate(BaseModel):
     items: list[OrderLineCreate] = Field(min_length=1, max_length=30)
     addon_ids: list[int] = Field(default_factory=list, max_length=20)
-    delivery_address: str = Field(min_length=5, max_length=250)
+    delivery_address: Annotated[str, StringConstraints(strip_whitespace=True, min_length=5, max_length=250)]
     delivery_scheduled_at: datetime | None = None
     delivery_notes: str = Field(default="", max_length=500)
     additional_service: str = Field(default="", max_length=300)
