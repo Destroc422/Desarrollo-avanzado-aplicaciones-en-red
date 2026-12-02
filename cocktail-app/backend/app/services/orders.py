@@ -27,6 +27,9 @@ def _decode_snapshot(value: str) -> list[dict]:
 
 
 def serialize_order(row: OrderModel, customer: UserModel | None = None) -> OrderRead:
+    scheduled = row.delivery_scheduled_at
+    if scheduled is not None and scheduled.tzinfo is None:
+        scheduled = scheduled.replace(tzinfo=timezone.utc)
     return OrderRead(
         id=row.id,
         items=_decode_snapshot(row.items_json),
@@ -36,7 +39,7 @@ def serialize_order(row: OrderModel, customer: UserModel | None = None) -> Order
         payment_status=row.payment_status,
         status=row.status,
         delivery_address=row.delivery_address,
-        delivery_scheduled_at=row.delivery_scheduled_at,
+        delivery_scheduled_at=scheduled,
         delivery_notes=row.delivery_notes,
         additional_service=row.additional_service,
         created_at=row.created_at,
@@ -73,8 +76,8 @@ def create_order(db: Session, user: UserModel, payload: OrderCreate) -> OrderRea
 
     scheduled = payload.delivery_scheduled_at
     if scheduled:
-        comparable = scheduled if scheduled.tzinfo else scheduled.replace(tzinfo=timezone.utc)
-        if comparable <= datetime.now(timezone.utc):
+        scheduled = scheduled.astimezone(timezone.utc) if scheduled.tzinfo else scheduled.replace(tzinfo=timezone.utc)
+        if scheduled <= datetime.now(timezone.utc):
             raise OrderServiceError(
                 status.HTTP_422_UNPROCESSABLE_ENTITY,
                 "La hora programada debe ser futura.",
