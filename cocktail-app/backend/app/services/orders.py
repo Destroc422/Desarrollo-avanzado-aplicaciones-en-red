@@ -21,15 +21,23 @@ class OrderServiceError(Exception):
 def _decode_snapshot(value: str) -> list[dict]:
     try:
         parsed = json.loads(value)
-        return parsed if isinstance(parsed, list) else []
     except (TypeError, json.JSONDecodeError):
         return []
+    if isinstance(parsed, list):
+        return parsed
+    return []
+
+
+def _scheduled_time_utc(value: datetime | None) -> datetime | None:
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        # SQLite returns UTC schedule values without timezone metadata.
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
 
 
 def serialize_order(row: OrderModel, customer: UserModel | None = None) -> OrderRead:
-    scheduled = row.delivery_scheduled_at
-    if scheduled is not None and scheduled.tzinfo is None:
-        scheduled = scheduled.replace(tzinfo=timezone.utc)
     return OrderRead(
         id=row.id,
         items=_decode_snapshot(row.items_json),
@@ -39,7 +47,7 @@ def serialize_order(row: OrderModel, customer: UserModel | None = None) -> Order
         payment_status=row.payment_status,
         status=row.status,
         delivery_address=row.delivery_address,
-        delivery_scheduled_at=scheduled,
+        delivery_scheduled_at=_scheduled_time_utc(row.delivery_scheduled_at),
         delivery_notes=row.delivery_notes,
         additional_service=row.additional_service,
         created_at=row.created_at,
@@ -74,14 +82,12 @@ def create_order(db: Session, user: UserModel, payload: OrderCreate) -> OrderRea
             "Uno o más servicios adicionales ya no están disponibles.",
         )
 
-    scheduled = payload.delivery_scheduled_at
-    if scheduled:
-        scheduled = scheduled.astimezone(timezone.utc) if scheduled.tzinfo else scheduled.replace(tzinfo=timezone.utc)
-        if scheduled <= datetime.now(timezone.utc):
-            raise OrderServiceError(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
-                "La hora programada debe ser futura.",
-            )
+    scheduled = _scheduled_time_utc(payload.delivery_scheduled_at)
+    if scheduled is not None and scheduled <= datetime.now(timezone.utc):
+        raise OrderServiceError(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "La hora programada debe ser futura.",
+        )
 
     item_snapshot = []
     total_cop = 0
@@ -111,7 +117,7 @@ def create_order(db: Session, user: UserModel, payload: OrderCreate) -> OrderRea
         payment_status="pending" if payload.payment_method == "wompi" else "cash_on_delivery",
         status="received",
         payment_reference="grillo-" + secrets.token_urlsafe(18),
-        delivery_address=payload.delivery_address.strip(),
+        delivery_address=payload.delivery_address,
         delivery_scheduled_at=scheduled,
         delivery_notes=payload.delivery_notes.strip(),
         additional_service=payload.additional_service.strip(),

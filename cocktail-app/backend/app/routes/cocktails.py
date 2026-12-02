@@ -62,8 +62,12 @@ def _serialize(row: CocktailModel) -> CocktailRead:
     )
 
 
-def _apply_payload(row: CocktailModel, values: dict) -> None:
-    ingredients = values.pop("ingredients", None)
+def _apply_payload(
+    row: CocktailModel,
+    values: dict,
+    *,
+    ingredients: list[IngredientInput] | None,
+) -> None:
     if ingredients is not None:
         serialized = [item.model_dump(mode="json") for item in ingredients]
         row.ingredients = json.dumps(serialized, ensure_ascii=False)
@@ -143,8 +147,7 @@ def create_cocktail(
         ingredients="[]",
         estimated_cost_cop=0,
     )
-    _apply_payload(row, payload.model_dump(exclude={"ingredients"}))
-    _apply_payload(row, {"ingredients": payload.ingredients})
+    _apply_payload(row, payload.model_dump(exclude={"ingredients"}), ingredients=payload.ingredients)
     db.add(row)
     db.commit()
     db.refresh(row)
@@ -162,8 +165,6 @@ def update_cocktail(
     if not row:
         raise HTTPException(status_code=404, detail="No se encontró el producto.")
     values = payload.model_dump(exclude_unset=True, exclude={"ingredients"})
-    if payload.ingredients is not None:
-        values["ingredients"] = payload.ingredients
     if "name" in values and values["name"] is not None:
         values["name"] = values["name"].strip()
     if "description" in values and values["description"] is not None:
@@ -172,7 +173,7 @@ def update_cocktail(
         values["category"] = values["category"].strip()
     if "instructions" in values and values["instructions"] is not None:
         values["instructions"] = values["instructions"].strip()
-    _apply_payload(row, values)
+    _apply_payload(row, values, ingredients=payload.ingredients)
     db.commit()
     db.refresh(row)
     return _serialize(row)
