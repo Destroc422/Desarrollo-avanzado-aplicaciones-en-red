@@ -161,7 +161,9 @@ def update_cocktail(
     row = db.query(CocktailModel).filter(CocktailModel.id == cocktail_id).first()
     if not row:
         raise HTTPException(status_code=404, detail="No se encontró el producto.")
-    values = payload.model_dump(exclude_unset=True)
+    values = payload.model_dump(exclude_unset=True, exclude={"ingredients"})
+    if payload.ingredients is not None:
+        values["ingredients"] = payload.ingredients
     if "name" in values and values["name"] is not None:
         values["name"] = values["name"].strip()
     if "description" in values and values["description"] is not None:
